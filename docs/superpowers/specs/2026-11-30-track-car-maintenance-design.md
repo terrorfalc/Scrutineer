@@ -69,7 +69,7 @@ The loop the whole product serves:
 
 | | Approach | Trade-off |
 |---|---|---|
-| **A (chosen)** | **Lean .NET 10 app with server-rendered pages** (Blazor static SSR), one web project plus a pure domain library, ASP.NET Identity, Postgres, cheap container host | Fastest for a C# developer; the due calculation and its tests carry over; no live connection to drop on a phone. Rich in-page interactivity is harder than in a JS framework, and little of the stack is new to learn. |
+| **A (chosen)** | **Lean .NET 10 app with server-rendered pages** (Blazor static SSR), one web project plus a pure domain library, ASP.NET Identity, SQL Server (Azure SQL), hosted on Azure | Fastest for a C# developer; the due calculation and its tests carry over; no live connection to drop on a phone. Rich in-page interactivity is harder than in a JS framework, and little of the stack is new to learn. |
 | B | .NET API + TypeScript front end (React or SvelteKit) | Best phone feel and a chance to learn a current front-end stack, but two languages, two builds and shared sign-in: more work to get to a first version. |
 | C | All TypeScript (SvelteKit/Next.js, Postgres, hosted auth) | Rich ecosystem, but everything in a new language; free hosting tiers often bar commercial use or pause idle projects. |
 
@@ -256,14 +256,14 @@ The app has a web manifest and icons so it can be saved to the home screen. No s
 - **Solution:** `src/Scrutineer.Web` (ASP.NET Core, .NET 10, Blazor static SSR with enhanced navigation and forms, Identity, EF Core), `src/Scrutineer.Domain` (pure C#: wear share, limit strategies, status; no EF or ASP.NET references), `tests/Scrutineer.Domain.Tests` (NUnit).
 - **Rendering:** static server rendering by default. Interactivity only where a page can't work without it; prefer a few lines of JS over an interactive render mode.
 - **Use cases** as single-public-method handler classes in the web project (e.g. `LogUse`, `RecordOdometer`, `TickServiceItem`, `AddCar`, `GetChecklist`), each loading what it needs, calling the domain, and saving.
-- **Database:** Postgres via EF Core (Npgsql), one DbContext including Identity. Migrations in the repo.
+- **Database:** SQL Server via EF Core: Azure SQL in production (the serverless free offer, which auto-pauses when idle; EF's retry-on-failure covers the wake-up), LocalDB in development. One DbContext including Identity. Migrations in the repo. *(Changed from Postgres on 5 Dec 2026: the owner is hosting on Azure.)*
 - **Ownership:** every query and command filters by the signed-in user's id via the car. Another user's id behaves exactly like not found (404). One place resolves the current user.
 - **Time:** "today" is the date in Europe/London (configurable); dates are date-only values.
 - **Photos:** stored in blob storage (Azure Blob or S3-compatible, builder's choice), resized before storage; only the owner can fetch them.
 - **Registration** is closed by default (a config switch) until the owner opens it to others; the owner's account is created while it's open or by a seed step. *(Designer's call.)*
 - **Email:** a real sender for password reset and email confirmation before anyone other than the owner signs up. Provider is the builder's choice within the cost constraint.
 - **Security lessons carried from the audit:** no secrets in the repo (user-secrets locally, environment variables in production); lockout on failed sign-in; minimum password length ≥ 8; unique email; rate limiting on sign-in and the reg lookup; `DetailedErrors` off in production; a global error handler that shows plain-language messages; retry on transient database failures.
-- **Hosting:** a container image on a host costing under about £10/month including database; chosen when deploying. CI builds, runs the domain tests, and publishes the image.
+- **Hosting:** Azure: App Service for the web app and Azure SQL for the database, under about £10/month together; the tiers are chosen when deploying. CI builds, runs the tests, and deploys.
 
 ## 8. Testing
 
@@ -272,7 +272,7 @@ The app has a web manifest and icons so it can be saved to the home screen. No s
   - Each limit strategy, "whichever comes first", guide-only limits never driving status.
   - Reset rules: Checked resets only the inspection limit; Replaced and Done reset everything.
   - Status thresholds (including "due before next use"), needs-a-starting-point, baseline odometer rules, same-day ordering, the double-count case, display rounding.
-- Handlers: ownership (another user's car looks like not found) and the tick-resets-item flow, with a real Postgres (e.g. Testcontainers) or the EF in-memory provider (builder's choice).
+- Handlers: ownership (another user's car looks like not found) and the tick-resets-item flow, with SQLite in memory (builder's choice: no Docker needed, and it enforces foreign keys and check constraints, unlike the EF in-memory provider).
 - Manual check on a real phone before the owner relies on it: add the Elise, log a track day, tick items.
 
 ## 9. Changes from the brief (`docs/track-mode-brief.md`)
