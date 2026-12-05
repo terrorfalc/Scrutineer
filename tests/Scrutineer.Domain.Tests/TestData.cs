@@ -1,3 +1,4 @@
+using Scrutineer.Domain.Due;
 using Scrutineer.Domain.Usage;
 
 namespace Scrutineer.Domain.Tests;
@@ -13,4 +14,7 @@ internal static class TestData
     };
 
     public static DateOnly D(int year, int month, int day) => new(year, month, day);
+
+    public static DueContext Context(DateOnly today, int typical = UseTypeIds.TrackDay)
+        => new(today, UseTypes, IntensityScale.Default, typical);
 }
