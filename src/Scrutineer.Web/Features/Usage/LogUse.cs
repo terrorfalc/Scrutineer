@@ -11,31 +11,15 @@ public sealed record LogUseCommand(
 
 public sealed class LogUse(ScrutineerDbContext db, Clock clock, CheckOdometerReading check)
 {
-    private const int MaxVenueLength = 100;
-    private const int MaxNotesLength = 1000;
-
     public async Task<CommandResult> Execute(string userId, LogUseCommand command, CancellationToken ct = default)
     {
         var owned = await db.Cars.OwnedBy(userId).AnyAsync(c => c.Id == command.CarId, ct);
         if (!owned)
             return CommandResult.NotFound();
 
-        var errors = new Dictionary<string, string>();
-
         var useTypeVisible = await db.UseTypes.VisibleTo(userId).AnyAsync(t => t.Id == command.UseTypeId, ct);
-        if (!useTypeVisible)
-            errors["UseTypeId"] = "Choose what kind of outing it was.";
-
-        if (command.Date > clock.Today())
-            errors["Date"] = "That date is in the future.";
-
-        var venue = Normalise(command.Venue);
-        if (venue is { Length: > MaxVenueLength })
-            errors["Venue"] = $"Keep the venue to {MaxVenueLength} characters or fewer.";
-
-        var notes = Normalise(command.Notes);
-        if (notes is { Length: > MaxNotesLength })
-            errors["Notes"] = $"Keep the notes to {MaxNotesLength} characters or fewer.";
+        var fields = CheckUseFields.Execute(useTypeVisible, command.Date, clock.Today(), command.Venue, command.Notes);
+        var errors = new Dictionary<string, string>(fields.Errors);
 
         if (command.Odometer is { } miles)
         {
@@ -52,9 +36,9 @@ public sealed class LogUse(ScrutineerDbContext db, Clock clock, CheckOdometerRea
             CarId = command.CarId,
             UseTypeId = command.UseTypeId,
             Date = command.Date,
-            Venue = venue,
+            Venue = fields.Venue,
             Intensity = command.Intensity,
-            Notes = notes,
+            Notes = fields.Notes,
             RecordedAtUtc = clock.UtcNow(),
         });
 
@@ -63,11 +47,5 @@ public sealed class LogUse(ScrutineerDbContext db, Clock clock, CheckOdometerRea
 
         await db.SaveChangesAsync(ct);
         return CommandResult.Ok();
-    }
-
-    private static string? Normalise(string? text)
-    {
-        var trimmed = text?.Trim();
-        return string.IsNullOrEmpty(trimmed) ? null : trimmed;
     }
 }
