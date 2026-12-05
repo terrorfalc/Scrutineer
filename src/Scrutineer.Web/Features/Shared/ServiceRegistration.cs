@@ -41,6 +41,8 @@ public static class ServiceRegistration
         services.AddScoped<CheckOdometerReading>();
         services.AddScoped<RecordOdometer>();
         services.AddScoped<GetCarHeader>();
+        services.AddScoped<LogUse>();
+        services.AddScoped<GetLogUseDefaults>();
 
         return services;
     }
