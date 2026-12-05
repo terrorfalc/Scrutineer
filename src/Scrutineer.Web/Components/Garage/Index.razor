@@ -1,0 +1,13 @@
+@page "/"
+@inject ICurrentUser User
+@inject ListCars List
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Cars
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var cars = await List.Execute(User.Id);
+        Navigation.NavigateTo(cars.Count == 0 ? "cars/add" : $"cars/{cars[0].Id}");
+    }
+}

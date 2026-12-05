@@ -1,0 +1,90 @@
+@page "/cars/{CarId:int}/odometer"
+@inject ICurrentUser User
+@inject GetCarHeader Get
+@inject RecordOdometer Record
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Usage
+
+<PageTitle>Odometer</PageTitle>
+
+@if (header is not null)
+{
+    <h1 class="h4">Odometer reading for @header.CarName</h1>
+
+    <EditForm Model="Input" FormName="odometer" OnSubmit="Submit" method="post">
+        <UnplacedErrors Errors="errors" Fields="Fields" />
+
+        <div class="mb-3">
+            <label class="form-label" for="odo-miles">Miles</label>
+            <input class="form-control" type="number" inputmode="numeric" id="odo-miles" name="Input.Miles" value="@Input.Miles" />
+            <FieldError Errors="errors" Field="Miles" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="odo-date">Date</label>
+            <input class="form-control" type="date" id="odo-date" name="Input.Date" value="@Input.Date?.ToString("yyyy-MM-dd")" />
+            <FieldError Errors="errors" Field="Date" />
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private static readonly string[] Fields = ["Miles", "Date"];
+
+    private CarHeader? header;
+    private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
+
+    [Parameter] public int CarId { get; set; }
+
+    [SupplyParameterFromForm] private OdometerInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        header = await Get.Execute(User.Id, CarId);
+        if (header is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        Input ??= new OdometerInput { Date = header.Today };
+    }
+
+    private async Task Submit()
+    {
+        var problems = new Dictionary<string, string>();
+        if (Input.Miles is null)
+            problems["Miles"] = "Enter the mileage shown on the odometer.";
+        if (Input.Date is null)
+            problems["Date"] = "Enter the date of the reading.";
+        if (problems.Count > 0)
+        {
+            errors = problems;
+            return;
+        }
+
+        var result = await Record.Execute(User.Id, new RecordOdometerCommand(CarId, Input.Date!.Value, Input.Miles!.Value));
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            errors = result.Errors;
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{CarId}");
+    }
+
+    private sealed class OdometerInput
+    {
+        public int? Miles { get; set; }
+        public DateOnly? Date { get; set; }
+    }
+}

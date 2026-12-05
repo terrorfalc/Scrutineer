@@ -17,6 +17,7 @@ internal sealed class TestDatabase : IDisposable
     {
         _connection = new SqliteConnection("DataSource=:memory:");
         _connection.Open();
+        Options = new DbContextOptionsBuilder<ScrutineerDbContext>().UseSqlite(_connection).Options;
 
         using var ctx = NewContext();
         ctx.Database.EnsureCreated();
@@ -24,8 +25,9 @@ internal sealed class TestDatabase : IDisposable
         ctx.SaveChanges();
     }
 
-    public ScrutineerDbContext NewContext() =>
-        new(new DbContextOptionsBuilder<ScrutineerDbContext>().UseSqlite(_connection).Options);
+    public DbContextOptions<ScrutineerDbContext> Options { get; }
+
+    public ScrutineerDbContext NewContext() => new(Options);
 
     public async Task<int> AddTemplateCarAsync(string ownerId, string name = "Elise")
     {

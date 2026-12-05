@@ -1,0 +1,95 @@
+@page "/cars/{CarId:int}/setup"
+@inject ICurrentUser User
+@inject GetSetupItems Get
+@inject SetStartingPoints Save
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Cars
+
+<PageTitle>Starting points</PageTitle>
+
+@if (view is not null)
+{
+    <h1 class="h4">When were these last done on @view.CarName?</h1>
+    <p class="form-hint">Leave blank if you're not sure.</p>
+
+    <EditForm Model="Input" FormName="setup" OnSubmit="Submit" method="post">
+        <UnplacedErrors Errors="errors" Fields="FieldKeys" />
+
+        @for (var index = 0; index < Input.Items.Count; index++)
+        {
+            var point = Input.Items[index];
+            var item = view.Items.FirstOrDefault(i => i.ItemId == point.ItemId);
+            if (item is null)
+                continue;
+
+            var id = $"last-done-{index}";
+            <div class="mb-3">
+                <input type="hidden" name="Input.Items[@index].ItemId" value="@point.ItemId" />
+                <label class="form-label" for="@id">@item.Name &mdash; @Label(item.Kind)</label>
+                <input class="form-control" type="date" id="@id" name="Input.Items[@index].LastDone" value="@point.LastDone?.ToString("yyyy-MM-dd")" />
+                <FieldError Errors="errors" Field="@($"Items[{index}].LastDone")" />
+            </div>
+        }
+
+        <div class="form-actions d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" href="/cars/@CarId">Skip</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private SetupView? view;
+    private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
+
+    [Parameter] public int CarId { get; set; }
+
+    [SupplyParameterFromForm] private SetupInput Input { get; set; } = default!;
+
+    private IReadOnlyCollection<string> FieldKeys
+        => Enumerable.Range(0, Input.Items.Count).Select(i => $"Items[{i}].LastDone").ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, CarId);
+        if (view is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        Input ??= new SetupInput { Items = view.Items.Select(i => new StartingPointInput { ItemId = i.ItemId }).ToList() };
+    }
+
+    private async Task Submit()
+    {
+        var points = Input.Items.Select(p => new StartingPoint(p.ItemId, p.LastDone)).ToList();
+        var result = await Save.Execute(User.Id, CarId, points);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            errors = result.Errors;
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{CarId}");
+    }
+
+    private static string Label(ItemKind kind) => kind == ItemKind.Service ? "Last done" : "Last replaced";
+
+    private sealed class SetupInput
+    {
+        public List<StartingPointInput> Items { get; set; } = [];
+    }
+
+    private sealed class StartingPointInput
+    {
+        public int ItemId { get; set; }
+        public DateOnly? LastDone { get; set; }
+    }
+}

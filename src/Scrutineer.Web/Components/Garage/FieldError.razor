@@ -1,0 +1,9 @@
+@if (Errors.TryGetValue(Field, out var message))
+{
+    <div class="field-error" role="alert">@message</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, string> Errors { get; set; } = null!;
+    [Parameter, EditorRequired] public string Field { get; set; } = "";
+}

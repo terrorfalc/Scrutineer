@@ -1,17 +1,39 @@
-﻿@inherits LayoutComponentBase
+@using System.Text.RegularExpressions
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<header class="topbar">
+    <a class="topbar-brand" href="/">Scrutineer</a>
+    <AuthorizeView>
+        <Authorized>
+            <nav class="topbar-links" aria-label="Main">
+                @if (CurrentCarId is { } carId)
+                {
+                    <a href="/cars/@carId/history">History</a>
+                }
+                <a href="/Account/Manage">Account</a>
+                <form action="/Account/Logout" method="post">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="Account/Login" />
+                    <button type="submit" class="btn btn-link">Sign out</button>
+                </form>
+            </nav>
+        </Authorized>
+    </AuthorizeView>
+</header>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+<main class="content">
+    @Body
+</main>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+@code {
+    // The top bar's History link follows the car whose page is open; pages outside a car have none.
+    private int? CurrentCarId
+    {
+        get
+        {
+            var match = Regex.Match(Navigation.ToBaseRelativePath(Navigation.Uri), @"^cars/(\d+)(?:/|\?|#|$)");
+            return match.Success ? int.Parse(match.Groups[1].Value) : null;
+        }
+    }
+}

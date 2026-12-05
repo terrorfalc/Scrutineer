@@ -58,3 +58,100 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* Scrutineer: phone-first pages */
+.content {
+    max-width: 40rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.btn, .form-control, .form-select, .choice-buttons .btn {
+    min-height: 48px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.big-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.big-actions .btn {
+    min-height: 64px;
+    font-size: 1.15rem;
+}
+
+.checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem;
+}
+
+.checklist-line {
+    border-bottom: 1px solid #dee2e6;
+    padding: 0.5rem 0;
+}
+
+.checklist-line a.line-link {
+    display: block;
+    min-height: 48px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.checklist-line .line-name {
+    font-weight: 600;
+}
+
+.status-overdue { color: #b00020; }
+.status-overdue .line-name::before { content: "! "; font-weight: 700; }
+.status-due { color: #a15c00; }
+.status-start { color: #6c757d; }
+.status-ok { color: inherit; }
+
+.field-error {
+    color: #b00020;
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+.form-hint {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.choice-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.car-switcher, .car-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0 0 1rem;
+}
+
+.car-switcher a, .car-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+}
+
+@media (max-width: 640px) {
+    .btn-primary, .form-actions .btn {
+        width: 100%;
+    }
+
+    .big-actions {
+        grid-template-columns: 1fr;
+    }
+}

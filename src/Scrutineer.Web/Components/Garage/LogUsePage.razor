@@ -1,0 +1,125 @@
+@page "/cars/{CarId:int}/log"
+@inject ICurrentUser User
+@inject GetLogUseDefaults Get
+@inject LogUse Log
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Usage
+
+<PageTitle>Log a use</PageTitle>
+
+@if (defaults is not null)
+{
+    <h1 class="h4">Log a use of @defaults.CarName</h1>
+
+    <EditForm Model="Input" FormName="log-use" OnSubmit="Submit" method="post">
+        <UnplacedErrors Errors="errors" Fields="Fields" />
+
+        <div class="mb-3">
+            <div class="form-label" id="use-type-label">What was it?</div>
+            <ChoiceButtons Name="Input.UseTypeId" Options="useTypeOptions" Selected="@Input.UseTypeId.ToString()" />
+            <FieldError Errors="errors" Field="UseTypeId" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="use-date">Date</label>
+            <input class="form-control" type="date" id="use-date" name="Input.Date" value="@Input.Date?.ToString("yyyy-MM-dd")" />
+            <FieldError Errors="errors" Field="Date" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="use-venue">Venue</label>
+            <input class="form-control" id="use-venue" name="Input.Venue" value="@Input.Venue" list="recent-venues" autocomplete="off" />
+            <datalist id="recent-venues">
+                @foreach (var venue in defaults.RecentVenues)
+                {
+                    <option value="@venue"></option>
+                }
+            </datalist>
+            <FieldError Errors="errors" Field="Venue" />
+        </div>
+        <div class="mb-3">
+            <div class="form-label">How hard was it?</div>
+            <ChoiceButtons Name="Input.Intensity" Options="intensityOptions" Selected="@Input.Intensity.ToString()" />
+            <FieldError Errors="errors" Field="Intensity" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="use-odometer">Odometer (optional)</label>
+            <input class="form-control" type="number" inputmode="numeric" id="use-odometer" name="Input.Odometer" value="@Input.Odometer" />
+            <FieldError Errors="errors" Field="Odometer" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="use-notes">Notes (optional)</label>
+            <textarea class="form-control" id="use-notes" name="Input.Notes" rows="3">@Input.Notes</textarea>
+            <FieldError Errors="errors" Field="Notes" />
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private static readonly string[] Fields = ["UseTypeId", "Date", "Venue", "Intensity", "Odometer", "Notes"];
+    private static readonly IReadOnlyList<ChoiceOption> intensityOptions =
+        [new("Light", "Light"), new("Typical", "Typical"), new("Heavy", "Heavy")];
+
+    private LogUseDefaults? defaults;
+    private IReadOnlyList<ChoiceOption> useTypeOptions = [];
+    private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
+
+    [Parameter] public int CarId { get; set; }
+
+    [SupplyParameterFromForm] private LogUseInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        defaults = await Get.Execute(User.Id, CarId);
+        if (defaults is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        useTypeOptions = defaults.UseTypes.Select(t => new ChoiceOption(t.Id.ToString(), t.Name)).ToList();
+        Input ??= new LogUseInput
+        {
+            UseTypeId = defaults.SelectedUseTypeId,
+            Date = defaults.Today,
+            Intensity = Intensity.Typical,
+        };
+    }
+
+    private async Task Submit()
+    {
+        if (Input.Date is not { } date)
+        {
+            errors = new Dictionary<string, string> { ["Date"] = "Enter the date of the outing." };
+            return;
+        }
+
+        var command = new LogUseCommand(CarId, Input.UseTypeId, date, Input.Venue, Input.Intensity, Input.Odometer, Input.Notes);
+        var result = await Log.Execute(User.Id, command);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            errors = result.Errors;
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{CarId}");
+    }
+
+    private sealed class LogUseInput
+    {
+        public int UseTypeId { get; set; }
+        public DateOnly? Date { get; set; }
+        public string? Venue { get; set; }
+        public Intensity Intensity { get; set; } = Intensity.Typical;
+        public int? Odometer { get; set; }
+        public string? Notes { get; set; }
+    }
+}

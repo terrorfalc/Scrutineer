@@ -1,0 +1,15 @@
+@* Radio group drawn as Bootstrap buttons. Plain inputs, so it works with no JavaScript. *@
+<div class="choice-buttons" role="radiogroup">
+    @foreach (var option in Options)
+    {
+        var id = $"{Name}-{option.Value}";
+        <input type="radio" class="btn-check" name="@Name" id="@id" value="@option.Value" checked="@(option.Value == Selected)" />
+        <label class="btn btn-outline-primary" for="@id">@option.Label</label>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<ChoiceOption> Options { get; set; } = [];
+    [Parameter] public string? Selected { get; set; }
+}

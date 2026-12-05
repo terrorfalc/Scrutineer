@@ -1,0 +1,81 @@
+@page "/cars/{CarId:int}"
+@inject ICurrentUser User
+@inject GetChecklist Get
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Checklist
+
+<PageTitle>@(view?.CarName ?? "Car")</PageTitle>
+
+@if (view is not null)
+{
+    <h1 class="h4">@Header(view)</h1>
+
+    <div class="big-actions">
+        <a class="btn btn-primary btn-lg" href="/cars/@CarId/log">Log a use</a>
+        <a class="btn btn-outline-primary btn-lg" href="/cars/@CarId/odometer">Odometer</a>
+    </div>
+
+    <ul class="checklist">
+        @foreach (var line in view.Lines)
+        {
+            <li class="checklist-line @StatusClass(line.Status)">
+                <a class="line-link" href="@LineHref(line)">
+                    <span class="line-name">@line.Name</span>
+                    <span class="line-headline">@line.Headline</span>
+                    @if (line.Note is not null)
+                    {
+                        <span class="d-block form-hint">@line.Note</span>
+                    }
+                </a>
+                @if (line.Status == DueStatus.NeedsStartingPoint)
+                {
+                    <a href="/cars/@CarId/setup">Set a starting point</a>
+                }
+            </li>
+        }
+    </ul>
+
+    @if (view.OtherCars.Count > 0)
+    {
+        <nav class="car-switcher" aria-label="Your other cars">
+            @foreach (var other in view.OtherCars)
+            {
+                <a href="/cars/@other.Id">@other.Name</a>
+            }
+        </nav>
+    }
+
+    <nav class="car-links" aria-label="Car">
+        <a href="/cars/@CarId/history">History</a>
+        <a href="/cars/@CarId/items/add">Add an item</a>
+    </nav>
+}
+
+@code {
+    private ChecklistView? view;
+
+    [Parameter] public int CarId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, CarId);
+        if (view is null)
+            Navigation.NotFound();
+    }
+
+    private static string Header(ChecklistView view) => view.ToDoCount == 0
+        ? $"{view.CarName} · nothing to do before next use"
+        : $"{view.CarName} · {view.ToDoCount} to do before next use";
+
+    private static string LineHref(ChecklistLine line) => line.Status >= DueStatus.Due
+        ? $"/items/{line.ItemId}/tick"
+        : $"/items/{line.ItemId}";
+
+    private static string StatusClass(DueStatus status) => status switch
+    {
+        DueStatus.Overdue => "status-overdue",
+        DueStatus.Due => "status-due",
+        DueStatus.NeedsStartingPoint => "status-start",
+        _ => "status-ok",
+    };
+}

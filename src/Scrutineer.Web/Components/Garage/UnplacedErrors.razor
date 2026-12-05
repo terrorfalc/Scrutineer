@@ -1,0 +1,10 @@
+@* Shows errors whose key matches none of the form's fields, so no message is lost. *@
+@foreach (var message in Errors.Where(e => !Fields.Contains(e.Key)).Select(e => e.Value))
+{
+    <div class="field-error" role="alert">@message</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, string> Errors { get; set; } = null!;
+    [Parameter, EditorRequired] public IReadOnlyCollection<string> Fields { get; set; } = [];
+}
