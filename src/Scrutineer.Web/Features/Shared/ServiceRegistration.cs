@@ -45,6 +45,10 @@ public static class ServiceRegistration
         services.AddScoped<LogUse>();
         services.AddScoped<GetLogUseDefaults>();
 
+        services.AddScoped<GetChecklist>();
+        services.AddScoped<GetTickForm>();
+        services.AddScoped<TickServiceItem>();
+
         services.AddSingleton<DescribeLimit>();
         services.AddSingleton<DescribeChecklistItem>();
 
