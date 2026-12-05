@@ -3,6 +3,7 @@ using Scrutineer.Domain.Due;
 using Scrutineer.Domain.Limits;
 using Scrutineer.Domain.Wear;
 using Scrutineer.Web.Features.Cars;
+using Scrutineer.Web.Features.Usage;
 
 namespace Scrutineer.Web.Features.Shared;
 
@@ -36,6 +37,10 @@ public static class ServiceRegistration
         services.AddScoped<ListCars>();
         services.AddScoped<GetSetupItems>();
         services.AddScoped<SetStartingPoints>();
+
+        services.AddScoped<CheckOdometerReading>();
+        services.AddScoped<RecordOdometer>();
+        services.AddScoped<GetCarHeader>();
 
         return services;
     }
