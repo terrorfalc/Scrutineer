@@ -92,4 +92,12 @@ public class WearLimitEvaluatorTests
         var result = _sut.Evaluate(limit, Baseline, usage, TestData.Context(TestData.D(2027, 6, 1), typical));
         Assert.That(result.Status, Is.EqualTo(expected));
     }
+
+    [Test]
+    public void Six_track_day_item_after_one_use_has_five_typical_outings_left()
+    {
+        var limit = new WearLimit(new Dictionary<int, decimal> { [UseTypeIds.TrackDay] = 6 });
+        var result = _sut.Evaluate(limit, Baseline, Days(1), Ctx);
+        Assert.That(Math.Floor(result.TypicalOutingsLeft!.Value), Is.EqualTo(5m));
+    }
 }
