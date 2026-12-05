@@ -1,0 +1,82 @@
+@page "/items/{ItemId:int}/edit"
+@inject ICurrentUser User
+@inject GetItemForm Get
+@inject UpdateServiceItem Update
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Items
+
+<PageTitle>Edit how long it lasts</PageTitle>
+
+@if (view is not null)
+{
+    <h1 class="h4">Edit how long it lasts</h1>
+
+    <EditForm Model="Input" FormName="edit-item" OnSubmit="Submit" method="post">
+        <UnplacedErrors Errors="errors" Fields="fields" />
+
+        <div class="mb-3">
+            <label class="form-label" for="item-name">Name</label>
+            <input class="form-control" id="item-name" name="Input.Name" value="@Input.Name" maxlength="80" autocomplete="off" />
+            <FieldError Errors="errors" Field="Name" />
+        </div>
+        <div class="mb-3">
+            <div class="form-label">Kind</div>
+            <ChoiceButtons Name="Input.Kind" Options="kindOptions" Selected="@Input.Kind.ToString()" />
+        </div>
+
+        <ItemLimitsFields Form="Input" UseTypes="view.UseTypes" Errors="errors" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+    </EditForm>
+
+    <nav class="car-links" aria-label="Item">
+        <a href="/items/@ItemId">Cancel</a>
+    </nav>
+}
+
+@code {
+    private static readonly IReadOnlyList<ChoiceOption> kindOptions =
+        [new("Service", "Service"), new("InspectAndReplace", "Inspect and replace")];
+
+    private ItemFormView? view;
+    private IReadOnlyCollection<string> fields = [];
+    private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
+
+    [Parameter] public int ItemId { get; set; }
+
+    [SupplyParameterFromForm] private ItemForm Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, ItemId);
+        if (view is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        fields = ItemLimitsFields.FieldKeys(view.UseTypes);
+        Input ??= view.Form;
+        ItemLimitsFields.FillMissingLists(Input);
+    }
+
+    private async Task Submit()
+    {
+        var result = await Update.Execute(User.Id, ItemId, Input);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            errors = result.Errors;
+            return;
+        }
+
+        Navigation.NavigateTo($"items/{ItemId}");
+    }
+}

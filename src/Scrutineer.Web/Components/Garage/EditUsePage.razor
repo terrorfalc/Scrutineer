@@ -1,0 +1,148 @@
+@page "/uses/{Id:int}/edit"
+@inject ICurrentUser User
+@inject GetUseForEdit Get
+@inject UpdateUse Update
+@inject DeleteUse Delete
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.History
+@using Scrutineer.Web.Features.Usage
+
+<PageTitle>Edit a use</PageTitle>
+
+@if (view is not null && DeleteRequested == "1")
+{
+    <h1 class="h4">Delete this use?</h1>
+    <p>Delete this use? This can't be undone.</p>
+
+    <EditForm Model="confirm" FormName="delete-use" OnSubmit="SubmitDelete" method="post">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a class="btn btn-outline-secondary" href="/uses/@Id/edit">Cancel</a>
+        </div>
+    </EditForm>
+}
+else if (view is not null)
+{
+    <h1 class="h4">Edit a use</h1>
+
+    <EditForm Model="Input" FormName="edit-use" OnSubmit="SubmitEdit" method="post">
+        <UnplacedErrors Errors="errors" Fields="Fields" />
+
+        <div class="mb-3">
+            <div class="form-label">What was it?</div>
+            <ChoiceButtons Name="Input.UseTypeId" Options="useTypeOptions" Selected="@Input.UseTypeId.ToString()" />
+            <FieldError Errors="errors" Field="UseTypeId" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="use-date">Date</label>
+            <input class="form-control" type="date" id="use-date" name="Input.Date" value="@Input.Date?.ToString("yyyy-MM-dd")" />
+            <FieldError Errors="errors" Field="Date" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="use-venue">Venue</label>
+            <input class="form-control" id="use-venue" name="Input.Venue" value="@Input.Venue" autocomplete="off" />
+            <FieldError Errors="errors" Field="Venue" />
+        </div>
+        <div class="mb-3">
+            <div class="form-label">How hard was it?</div>
+            <ChoiceButtons Name="Input.Intensity" Options="intensityOptions" Selected="@Input.Intensity.ToString()" />
+            <FieldError Errors="errors" Field="Intensity" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="use-notes">Notes (optional)</label>
+            <textarea class="form-control" id="use-notes" name="Input.Notes" rows="3">@Input.Notes</textarea>
+            <FieldError Errors="errors" Field="Notes" />
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-danger" href="/uses/@Id/edit?delete=1">Delete</a>
+        </div>
+    </EditForm>
+
+    <nav class="car-links" aria-label="Car">
+        <a href="/cars/@view.CarId/history">Cancel</a>
+    </nav>
+}
+
+@code {
+    private static readonly string[] Fields = ["UseTypeId", "Date", "Venue", "Intensity", "Notes"];
+    private static readonly IReadOnlyList<ChoiceOption> intensityOptions =
+        [new("Light", "Light"), new("Typical", "Typical"), new("Heavy", "Heavy")];
+
+    private readonly object confirm = new();
+    private UseEditView? view;
+    private IReadOnlyList<ChoiceOption> useTypeOptions = [];
+    private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
+
+    [Parameter] public int Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "delete")] public string? DeleteRequested { get; set; }
+
+    [SupplyParameterFromForm(FormName = "edit-use")] private UseInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, Id);
+        if (view is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        useTypeOptions = view.UseTypes.Select(t => new ChoiceOption(t.Id.ToString(), t.Name)).ToList();
+        Input ??= new UseInput
+        {
+            UseTypeId = view.UseTypeId,
+            Date = view.Date,
+            Venue = view.Venue,
+            Intensity = view.Intensity,
+            Notes = view.Notes,
+        };
+    }
+
+    private async Task SubmitEdit()
+    {
+        if (Input.Date is not { } date)
+        {
+            errors = new Dictionary<string, string> { ["Date"] = "Enter the date of the outing." };
+            return;
+        }
+
+        var result = await Update.Execute(User.Id, new UpdateUseCommand(Id, Input.UseTypeId, date, Input.Venue, Input.Intensity, Input.Notes));
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            errors = result.Errors;
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{result.Value}/history");
+    }
+
+    private async Task SubmitDelete()
+    {
+        var result = await Delete.Execute(User.Id, Id);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{result.Value}/history");
+    }
+
+    private sealed class UseInput
+    {
+        public int UseTypeId { get; set; }
+        public DateOnly? Date { get; set; }
+        public string? Venue { get; set; }
+        public Intensity Intensity { get; set; } = Intensity.Typical;
+        public string? Notes { get; set; }
+    }
+}

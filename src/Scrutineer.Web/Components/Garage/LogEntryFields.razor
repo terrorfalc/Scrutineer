@@ -1,0 +1,39 @@
+@* The outcome, date, odometer, notes and part fields of a maintenance log entry. Posted as Input.<Property>. *@
+
+<div class="mb-3">
+    <div class="form-label">What did you do?</div>
+    <ChoiceButtons Name="Input.Outcome" Options="OutcomeOptions(Kind)" Selected="@Input.Outcome?.ToString()" />
+    <FieldError Errors="Errors" Field="Outcome" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="entry-date">Date</label>
+    <input class="form-control" type="date" id="entry-date" name="Input.Date" value="@Input.Date?.ToString("yyyy-MM-dd")" />
+    <FieldError Errors="Errors" Field="Date" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="entry-odometer">Odometer (optional)</label>
+    <input class="form-control" type="number" inputmode="numeric" id="entry-odometer" name="Input.Odometer" value="@Input.Odometer" />
+    <FieldError Errors="Errors" Field="Odometer" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="entry-part">Part used (optional)</label>
+    <input class="form-control" id="entry-part" name="Input.PartUsed" value="@Input.PartUsed" autocomplete="off" />
+    <FieldError Errors="Errors" Field="PartUsed" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="entry-notes">Notes (optional)</label>
+    <textarea class="form-control" id="entry-notes" name="Input.Notes" rows="3">@Input.Notes</textarea>
+    <FieldError Errors="Errors" Field="Notes" />
+</div>
+
+@code {
+    public static readonly string[] FieldKeys = ["Outcome", "Date", "Odometer", "PartUsed", "Notes"];
+
+    [Parameter, EditorRequired] public LogEntryInput Input { get; set; } = null!;
+    [Parameter, EditorRequired] public ItemKind Kind { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, string> Errors { get; set; } = null!;
+
+    private static IReadOnlyList<ChoiceOption> OutcomeOptions(ItemKind kind) => kind == ItemKind.Service
+        ? [new("Done", "Done")]
+        : [new("Checked", "Checked, fine"), new("Replaced", "Replaced")];
+}

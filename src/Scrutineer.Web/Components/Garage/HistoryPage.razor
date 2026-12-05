@@ -1,0 +1,49 @@
+@page "/cars/{CarId:int}/history"
+@inject ICurrentUser User
+@inject GetCarHistory Get
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.History
+
+<PageTitle>History</PageTitle>
+
+@if (view is not null)
+{
+    <h1 class="h4">History of @view.CarName</h1>
+
+    @foreach (var day in view.Rows.GroupBy(r => r.Date))
+    {
+        <h2 class="h6 mt-3">@day.Key.ToString("d MMM yyyy")</h2>
+        <ul class="checklist">
+            @foreach (var row in day)
+            {
+                <li class="checklist-line">
+                    <a class="line-link" href="@EditHref(row)">@row.Summary</a>
+                </li>
+            }
+        </ul>
+    }
+
+    <nav class="car-links" aria-label="Car">
+        <a href="/cars/@CarId">Back to the checklist</a>
+    </nav>
+}
+
+@code {
+    private CarHistoryView? view;
+
+    [Parameter] public int CarId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, CarId);
+        if (view is null)
+            Navigation.NotFound();
+    }
+
+    private static string EditHref(HistoryRow row) => row.Kind switch
+    {
+        HistoryKind.Use => $"/uses/{row.Id}/edit",
+        HistoryKind.Odometer => $"/readings/{row.Id}/edit",
+        _ => $"/entries/{row.Id}/edit",
+    };
+}

@@ -1,0 +1,82 @@
+@page "/cars/{CarId:int}/items/add"
+@inject ICurrentUser User
+@inject GetNewItemForm Get
+@inject AddServiceItem Add
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Items
+
+<PageTitle>Add an item</PageTitle>
+
+@if (view is not null)
+{
+    <h1 class="h4">Add an item</h1>
+
+    <EditForm Model="Input" FormName="add-item" OnSubmit="Submit" method="post">
+        <UnplacedErrors Errors="errors" Fields="fields" />
+
+        <div class="mb-3">
+            <label class="form-label" for="item-name">Name</label>
+            <input class="form-control" id="item-name" name="Input.Name" value="@Input.Name" maxlength="80" autocomplete="off" />
+            <FieldError Errors="errors" Field="Name" />
+        </div>
+        <div class="mb-3">
+            <div class="form-label">Kind</div>
+            <ChoiceButtons Name="Input.Kind" Options="kindOptions" Selected="@Input.Kind.ToString()" />
+        </div>
+
+        <ItemLimitsFields Form="Input" UseTypes="view.UseTypes" Errors="errors" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add item</button>
+        </div>
+    </EditForm>
+
+    <nav class="car-links" aria-label="Car">
+        <a href="/cars/@CarId">Cancel</a>
+    </nav>
+}
+
+@code {
+    private static readonly IReadOnlyList<ChoiceOption> kindOptions =
+        [new("Service", "Service"), new("InspectAndReplace", "Inspect and replace")];
+
+    private ItemFormView? view;
+    private IReadOnlyCollection<string> fields = [];
+    private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
+
+    [Parameter] public int CarId { get; set; }
+
+    [SupplyParameterFromForm] private ItemForm Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, CarId);
+        if (view is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        fields = ItemLimitsFields.FieldKeys(view.UseTypes);
+        Input ??= view.Form;
+        ItemLimitsFields.FillMissingLists(Input);
+    }
+
+    private async Task Submit()
+    {
+        var result = await Add.Execute(User.Id, CarId, Input);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            errors = result.Errors;
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{CarId}");
+    }
+}

@@ -1,0 +1,92 @@
+@page "/items/{ItemId:int}"
+@inject ICurrentUser User
+@inject GetItemDetail Get
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Items
+
+<PageTitle>@(view?.Name ?? "Item")</PageTitle>
+
+@if (view is not null)
+{
+    <h1 class="h4">@view.Name</h1>
+    <p>@StatusText(view.Status)</p>
+
+    <ul class="limit-lines">
+        @foreach (var limit in view.Limits)
+        {
+            <li>
+                @limit.Description
+                @if (limit.GuideOnly)
+                {
+                    <span> (estimate)</span>
+                }
+                @if (limit.PercentUsed is { } percent)
+                {
+                    <span> · @percent% used</span>
+                }
+            </li>
+        }
+    </ul>
+
+    <div class="big-actions">
+        <a class="btn btn-primary btn-lg" href="/items/@ItemId/tick">Tick</a>
+        <a class="btn btn-outline-primary btn-lg" href="/items/@ItemId/edit">Edit how long it lasts</a>
+        <a class="btn btn-outline-danger btn-lg" href="/items/@ItemId/remove">Remove</a>
+    </div>
+
+    <h2 class="h5">Log</h2>
+    <ul class="checklist">
+        @foreach (var entry in view.Entries)
+        {
+            <li class="checklist-line">
+                <a class="line-link" href="/entries/@entry.EntryId/edit">
+                    <span class="line-name">@entry.Date.ToString("d MMM yyyy") · @OutcomeText(entry.Outcome)</span>
+                    @if (entry.Odometer is { } odometer)
+                    {
+                        <span class="d-block form-hint">@odometer.ToString("N0") miles</span>
+                    }
+                    @if (entry.PartUsed is not null)
+                    {
+                        <span class="d-block form-hint">@entry.PartUsed</span>
+                    }
+                    @if (entry.Notes is not null)
+                    {
+                        <span class="d-block form-hint">@entry.Notes</span>
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+
+    <nav class="car-links" aria-label="Car">
+        <a href="/cars/@view.CarId">Back to the checklist</a>
+    </nav>
+}
+
+@code {
+    private ItemDetailView? view;
+
+    [Parameter] public int ItemId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, ItemId);
+        if (view is null)
+            Navigation.NotFound();
+    }
+
+    private static string StatusText(DueStatus status) => status switch
+    {
+        DueStatus.Overdue => "Overdue",
+        DueStatus.Due => "Due",
+        DueStatus.NeedsStartingPoint => "Needs a starting point",
+        _ => "OK",
+    };
+
+    private static string OutcomeText(LogOutcome outcome) => outcome switch
+    {
+        LogOutcome.Done => "Done",
+        LogOutcome.Checked => "Checked, fine",
+        _ => "Replaced",
+    };
+}

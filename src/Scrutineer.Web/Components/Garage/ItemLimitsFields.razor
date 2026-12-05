@@ -1,0 +1,90 @@
+@* The "Lasts about" fields of the item forms, posted as Input.<Property> to bind straight onto ItemForm. *@
+@using System.Globalization
+@using Scrutineer.Domain.Limits
+@using Scrutineer.Web.Features.Items
+@using Scrutineer.Web.Features.Usage
+
+<fieldset class="mb-3">
+    <legend class="form-label">Lasts about</legend>
+    <div class="row g-2">
+        @foreach (var type in UseTypes)
+        {
+            <div class="col-6">
+                <label class="form-label" for="@($"life-{type.Id}")">@Plural(type.Name)</label>
+                <input class="form-control" type="number" step="any" inputmode="decimal" id="@($"life-{type.Id}")"
+                       name="@($"Input.WearLife[{type.Id}]")" value="@LifeValue(type.Id)" />
+                <FieldError Errors="Errors" Field="@WearKey(type.Id)" />
+            </div>
+        }
+    </div>
+    <div class="form-hint">(blank = worked out from track days)</div>
+
+    <div class="mb-3">
+        <label class="form-label" for="life-road-miles">or road miles</label>
+        <input class="form-control" type="number" inputmode="numeric" id="life-road-miles" name="Input.RoadMilesLife" value="@Form.RoadMilesLife" />
+        <FieldError Errors="Errors" Field="RoadMilesLife" />
+    </div>
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="life-guide-only" name="Input.WearGuideOnly" value="true" checked="@Form.WearGuideOnly" />
+        <label class="form-check-label" for="life-guide-only">a rough guide only (never makes it due)</label>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="life-outings">or every</label>
+        <div class="d-flex align-items-center gap-2">
+            <input class="form-control" type="number" inputmode="numeric" id="life-outings" name="Input.OutingsCount" value="@Form.OutingsCount" />
+            <span>outings</span>
+        </div>
+        <FieldError Errors="Errors" Field="OutingsCount" />
+        <div class="form-hint">Count only these types of outing (none ticked = all of them):</div>
+        @foreach (var type in UseTypes)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="@($"outing-{type.Id}")"
+                       name="Input.OutingsUseTypeIds" value="@type.Id" checked="@Form.OutingsUseTypeIds.Contains(type.Id)" />
+                <label class="form-check-label" for="@($"outing-{type.Id}")">@type.Name</label>
+            </div>
+        }
+        <FieldError Errors="Errors" Field="OutingsUseTypeIds" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="life-time">or</label>
+        <div class="d-flex gap-2">
+            <input class="form-control" type="number" inputmode="numeric" id="life-time" name="Input.TimeAmount" value="@Form.TimeAmount" />
+            <select class="form-select" name="Input.TimeUnit" aria-label="Unit">
+                @foreach (var unit in Enum.GetValues<TimeUnit>())
+                {
+                    <option value="@unit" selected="@(unit == Form.TimeUnit)">@unit.ToString().ToLowerInvariant()</option>
+                }
+            </select>
+        </div>
+        <FieldError Errors="Errors" Field="TimeAmount" />
+    </div>
+</fieldset>
+
+@code {
+    private static readonly string[] FixedKeys = ["Name", "RoadMilesLife", "OutingsCount", "OutingsUseTypeIds", "TimeAmount"];
+
+    [Parameter, EditorRequired] public ItemForm Form { get; set; } = null!;
+    [Parameter, EditorRequired] public IReadOnlyList<UseTypeOption> UseTypes { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, string> Errors { get; set; } = null!;
+
+    /// <summary>Every error key the form places beside a field (plus Name, which the page places).</summary>
+    public static IReadOnlyCollection<string> FieldKeys(IEnumerable<UseTypeOption> useTypes)
+        => [.. FixedKeys, .. useTypes.Select(t => WearKey(t.Id))];
+
+    /// <summary>The form mapper leaves the list and dictionary properties null when nothing was posted for them.</summary>
+    public static void FillMissingLists(ItemForm form)
+    {
+        form.WearLife ??= [];
+        form.OutingsUseTypeIds ??= [];
+    }
+
+    private static string WearKey(int useTypeId) => $"WearLife[{useTypeId}]";
+
+    private static string Plural(string name) => name.ToLowerInvariant() + "s";
+
+    private string? LifeValue(int useTypeId)
+        => Form.WearLife.TryGetValue(useTypeId, out var life) ? life?.ToString(CultureInfo.InvariantCulture) : null;
+}

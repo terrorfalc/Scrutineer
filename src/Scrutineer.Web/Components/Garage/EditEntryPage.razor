@@ -1,0 +1,113 @@
+@page "/entries/{Id:int}/edit"
+@inject ICurrentUser User
+@inject GetEntryForEdit Get
+@inject UpdateLogEntry Update
+@inject DeleteLogEntry Delete
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.History
+
+<PageTitle>Edit a log entry</PageTitle>
+
+@if (view is not null && DeleteRequested == "1")
+{
+    <h1 class="h4">Delete this entry?</h1>
+    <p>Delete this entry? This can't be undone.</p>
+
+    <EditForm Model="confirm" FormName="delete-entry" OnSubmit="SubmitDelete" method="post">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a class="btn btn-outline-secondary" href="/entries/@Id/edit">Cancel</a>
+        </div>
+    </EditForm>
+}
+else if (view is not null)
+{
+    <h1 class="h4">@view.ItemName</h1>
+
+    <EditForm Model="Input" FormName="edit-entry" OnSubmit="SubmitEdit" method="post">
+        <UnplacedErrors Errors="errors" Fields="LogEntryFields.FieldKeys" />
+        <LogEntryFields Input="Input" Kind="view.Kind" Errors="errors" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-danger" href="/entries/@Id/edit?delete=1">Delete</a>
+        </div>
+    </EditForm>
+
+    <nav class="car-links" aria-label="Car">
+        <a href="/cars/@view.CarId/history">Cancel</a>
+    </nav>
+}
+
+@code {
+    private readonly object confirm = new();
+    private EntryEditView? view;
+    private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
+
+    [Parameter] public int Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "delete")] public string? DeleteRequested { get; set; }
+
+    [SupplyParameterFromForm(FormName = "edit-entry")] private LogEntryInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, Id);
+        if (view is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        Input ??= new LogEntryInput
+        {
+            Outcome = view.Outcome,
+            Date = view.Date,
+            Odometer = view.Odometer,
+            Notes = view.Notes,
+            PartUsed = view.PartUsed,
+        };
+    }
+
+    private async Task SubmitEdit()
+    {
+        var problems = new Dictionary<string, string>();
+        if (Input.Outcome is null)
+            problems["Outcome"] = "Choose what you did.";
+        if (Input.Date is null)
+            problems["Date"] = "Enter the date.";
+        if (problems.Count > 0)
+        {
+            errors = problems;
+            return;
+        }
+
+        var command = new UpdateEntryCommand(Id, Input.Date!.Value, Input.Outcome!.Value, Input.Odometer, Input.Notes, Input.PartUsed);
+        var result = await Update.Execute(User.Id, command);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            errors = result.Errors;
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{result.Value}/history");
+    }
+
+    private async Task SubmitDelete()
+    {
+        var result = await Delete.Execute(User.Id, Id);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{result.Value}/history");
+    }
+}

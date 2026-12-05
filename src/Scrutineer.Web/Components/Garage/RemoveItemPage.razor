@@ -1,0 +1,47 @@
+@page "/items/{ItemId:int}/remove"
+@inject ICurrentUser User
+@inject GetItemDetail Get
+@inject RemoveServiceItem Remove
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Items
+
+<PageTitle>Remove item</PageTitle>
+
+@if (view is not null)
+{
+    <h1 class="h4">Remove @view.Name</h1>
+    <p>Remove @view.Name and its @view.Entries.Count log entries? This can't be undone.</p>
+
+    <EditForm Model="confirm" FormName="remove-item" OnSubmit="Submit" method="post">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Remove</button>
+            <a class="btn btn-outline-secondary" href="/items/@ItemId">Cancel</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private readonly object confirm = new();
+    private ItemDetailView? view;
+
+    [Parameter] public int ItemId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, ItemId);
+        if (view is null)
+            Navigation.NotFound();
+    }
+
+    private async Task Submit()
+    {
+        var result = await Remove.Execute(User.Id, ItemId);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{result.Value}");
+    }
+}

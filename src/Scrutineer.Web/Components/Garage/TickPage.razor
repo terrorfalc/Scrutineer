@@ -1,0 +1,81 @@
+@page "/items/{ItemId:int}/tick"
+@inject ICurrentUser User
+@inject GetTickForm Get
+@inject TickServiceItem Tick
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Checklist
+
+<PageTitle>@(view?.ItemName ?? "Tick")</PageTitle>
+
+@if (view is not null)
+{
+    <h1 class="h4">@view.ItemName</h1>
+
+    <EditForm Model="Input" FormName="tick" OnSubmit="Submit" method="post">
+        <UnplacedErrors Errors="errors" Fields="LogEntryFields.FieldKeys" />
+        <LogEntryFields Input="Input" Kind="view.Kind" Errors="errors" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+    </EditForm>
+
+    <nav class="car-links" aria-label="Item">
+        <a href="/items/@ItemId">Details</a>
+    </nav>
+}
+
+@code {
+    private TickFormView? view;
+    private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
+
+    [Parameter] public int ItemId { get; set; }
+
+    [SupplyParameterFromForm] private LogEntryInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, ItemId);
+        if (view is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        Input ??= new LogEntryInput
+        {
+            Outcome = view.Kind == ItemKind.Service ? LogOutcome.Done : null,
+            Date = view.Today,
+        };
+    }
+
+    private async Task Submit()
+    {
+        var problems = new Dictionary<string, string>();
+        if (Input.Outcome is null)
+            problems["Outcome"] = "Choose what you did.";
+        if (Input.Date is null)
+            problems["Date"] = "Enter the date.";
+        if (problems.Count > 0)
+        {
+            errors = problems;
+            return;
+        }
+
+        var command = new TickCommand(ItemId, Input.Outcome!.Value, Input.Date!.Value, Input.Odometer, Input.Notes, Input.PartUsed);
+        var result = await Tick.Execute(User.Id, command);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            errors = result.Errors;
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{result.Value}");
+    }
+}
