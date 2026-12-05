@@ -2,6 +2,7 @@ using Scrutineer.Domain.Baselines;
 using Scrutineer.Domain.Due;
 using Scrutineer.Domain.Limits;
 using Scrutineer.Domain.Wear;
+using Scrutineer.Web.Features.Cars;
 
 namespace Scrutineer.Web.Features.Shared;
 
@@ -30,6 +31,11 @@ public static class ServiceRegistration
         services.AddScoped<BuildDueContext>();
         services.AddScoped<EvaluateCar>();
         services.AddScoped<ICurrentUser, CurrentUser>();
+
+        services.AddScoped<AddCar>();
+        services.AddScoped<ListCars>();
+        services.AddScoped<GetSetupItems>();
+        services.AddScoped<SetStartingPoints>();
 
         return services;
     }
