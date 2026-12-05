@@ -25,7 +25,7 @@ var connectionString = builder.Configuration.GetConnectionString("Scrutineer")
 builder.Services.AddDbContext<ScrutineerDbContext>(options =>
     options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
-builder.Services.Configure<RegistrationOptions>(builder.Configuration.GetSection(RegistrationOptions.Section));
+builder.Services.AddScrutineer(builder.Configuration);
 
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
