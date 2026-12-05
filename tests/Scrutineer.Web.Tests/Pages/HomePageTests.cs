@@ -97,4 +97,26 @@ public class HomePageTests
         {
             Date = date, Outcome = LogOutcome.Done, RecordedAtUtc = date.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc),
         });
+
+    [Test]
+    public async Task Setup_lists_an_item_that_has_only_a_checked_entry()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        await using (var ctx = factory.NewContext())
+        {
+            var harness = await ctx.Items.Include(i => i.Entries).SingleAsync(i => i.CarId == carId && i.Name == "Harness and seat check");
+            harness.Entries.Add(new LogEntryRecord
+            {
+                Date = new DateOnly(2027, 5, 1), Outcome = LogOutcome.Checked,
+                RecordedAtUtc = new DateTime(2027, 5, 1, 9, 0, 0, DateTimeKind.Utc),
+            });
+            await ctx.SaveChangesAsync();
+        }
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var html = await client.GetStringAsync($"/cars/{carId}/setup");
+
+        Assert.That(html, Does.Contain("Harness"));
+    }
 }
