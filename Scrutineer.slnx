@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Scrutineer.Domain/Scrutineer.Domain.csproj" />
+    <Project Path="src/Scrutineer.Web/Scrutineer.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Scrutineer.Domain.Tests/Scrutineer.Domain.Tests.csproj" />
+    <Project Path="tests/Scrutineer.Web.Tests/Scrutineer.Web.Tests.csproj" />
   </Folder>
 </Solution>
