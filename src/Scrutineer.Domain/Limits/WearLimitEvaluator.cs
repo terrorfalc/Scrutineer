@@ -23,10 +23,10 @@ public sealed class WearLimitEvaluator(WearShareCalculator wearShare, RoadMilesC
         var typicalShare = share.TypicalOutingShare is { } s ? Math.Round(s, ComparisonDecimals) : (decimal?)null;
 
         var status = remaining < 0 ? DueStatus.Overdue
-            : remaining < (typicalShare ?? 0m) || remaining == 0 ? DueStatus.Due
+            : (typicalShare is { } t ? remaining < t : remaining <= 0) ? DueStatus.Due
             : DueStatus.Ok;
 
-        decimal? typicalLeft = share.TypicalOutingShare is { } raw ? (1m - share.Used) / raw : null;
+        decimal? typicalLeft = typicalShare is > 0 ? Math.Round(remaining / typicalShare.Value, ComparisonDecimals) : null;
         return new LimitResult(limit, status, share.Used, typicalLeft);
     }
 }

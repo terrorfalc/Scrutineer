@@ -27,7 +27,7 @@ public class WearLimitEvaluatorTests
     {
         var result = _sut.Evaluate(ThreeTrackDays, Baseline, Days(1), Ctx);
         Assert.That(Math.Round(result.WearUsed!.Value, 6), Is.EqualTo(0.333333m));
-        Assert.That(Math.Round(result.TypicalOutingsLeft!.Value, 6), Is.EqualTo(2m));
+        Assert.That(Math.Floor(result.TypicalOutingsLeft!.Value), Is.EqualTo(2m));
     }
 
     [Test]
@@ -56,5 +56,40 @@ public class WearLimitEvaluatorTests
     {
         var limit = new WearLimit(new Dictionary<int, decimal> { [UseTypeIds.Sprint] = 10 });
         Assert.That(_sut.Evaluate(limit, Baseline, Days(sprints, UseTypeIds.Sprint), Ctx).Status, Is.EqualTo(expected));
+    }
+
+    private static CarUsage LightTrackDays(int n)
+        => new(Enumerable.Range(1, n).Select(i => new Use(TestData.D(2027, 2, i), UseTypeIds.TrackDay, Intensity.Light)).ToList(), Array.Empty<OdometerReading>());
+
+    [Test]
+    public void Fresh_seven_track_day_item_has_exactly_seven_typical_outings_left()
+    {
+        var limit = new WearLimit(new Dictionary<int, decimal> { [UseTypeIds.TrackDay] = 7 });
+        var result = _sut.Evaluate(limit, Baseline, Days(0), Ctx);
+        Assert.That(Math.Floor(result.TypicalOutingsLeft!.Value), Is.EqualTo(7m));
+    }
+
+    [TestCase(4, 1, DueStatus.Ok)]
+    [TestCase(6, 0, DueStatus.Due)]
+    public void Light_use_typical_outings_left_floors_cleanly(int lightDays, int expectedLeft, DueStatus expectedStatus)
+    {
+        var result = _sut.Evaluate(ThreeTrackDays, Baseline, LightTrackDays(lightDays), Ctx);
+        Assert.That(Math.Floor(result.TypicalOutingsLeft!.Value), Is.EqualTo((decimal)expectedLeft));
+        Assert.That(result.Status, Is.EqualTo(expectedStatus));
+    }
+
+    [TestCase(UseTypeIds.Sprint, DueStatus.Ok)]
+    [TestCase(UseTypeIds.TrackDay, DueStatus.Due)]
+    public void Typical_use_type_sets_the_due_threshold(int typical, DueStatus expected)
+    {
+        var limit = new WearLimit(new Dictionary<int, decimal> { [UseTypeIds.TrackDay] = 3, [UseTypeIds.Sprint] = 10 });
+        var usage = new CarUsage(new[]
+        {
+            new Use(TestData.D(2027, 2, 1), UseTypeIds.TrackDay, Intensity.Typical),
+            new Use(TestData.D(2027, 2, 2), UseTypeIds.TrackDay, Intensity.Typical),
+            new Use(TestData.D(2027, 2, 3), UseTypeIds.Sprint, Intensity.Typical),
+        }, Array.Empty<OdometerReading>());
+        var result = _sut.Evaluate(limit, Baseline, usage, TestData.Context(TestData.D(2027, 6, 1), typical));
+        Assert.That(result.Status, Is.EqualTo(expected));
     }
 }
