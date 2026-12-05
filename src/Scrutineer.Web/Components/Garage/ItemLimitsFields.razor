@@ -74,13 +74,6 @@
     public static IReadOnlyCollection<string> FieldKeys(IEnumerable<UseTypeOption> useTypes)
         => [.. FixedKeys, .. useTypes.Select(t => WearKey(t.Id))];
 
-    /// <summary>The form mapper leaves the list and dictionary properties null when nothing was posted for them.</summary>
-    public static void FillMissingLists(ItemForm form)
-    {
-        form.WearLife ??= [];
-        form.OutingsUseTypeIds ??= [];
-    }
-
     private static string WearKey(int useTypeId) => $"WearLife[{useTypeId}]";
 
     private static string Plural(string name) => name.ToLowerInvariant() + "s";

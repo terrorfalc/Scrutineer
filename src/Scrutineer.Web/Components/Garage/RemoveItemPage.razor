@@ -10,7 +10,7 @@
 @if (view is not null)
 {
     <h1 class="h4">Remove @view.Name</h1>
-    <p>Remove @view.Name and its @view.Entries.Count log entries? This can't be undone.</p>
+    <p>Remove @view.Name and its @view.Entries.Count @(view.Entries.Count == 1 ? "log entry" : "log entries")? This can't be undone.</p>
 
     <EditForm Model="confirm" FormName="remove-item" OnSubmit="Submit" method="post">
         <div class="form-actions">

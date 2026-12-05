@@ -9,11 +9,16 @@ public sealed class ItemForm
 {
     public string Name { get; set; } = "";
     public ItemKind Kind { get; set; }
-    public Dictionary<int, decimal?> WearLife { get; set; } = [];
+
+    // The form mapper assigns null when nothing was posted for these, so the setters keep them empty instead.
+    private Dictionary<int, decimal?> _wearLife = [];
+    private List<int> _outingsUseTypeIds = [];
+
+    public Dictionary<int, decimal?> WearLife { get => _wearLife; set => _wearLife = value ?? []; }
     public int? RoadMilesLife { get; set; }
     public bool WearGuideOnly { get; set; }
     public int? OutingsCount { get; set; }
-    public List<int> OutingsUseTypeIds { get; set; } = [];
+    public List<int> OutingsUseTypeIds { get => _outingsUseTypeIds; set => _outingsUseTypeIds = value ?? []; }
     public int? TimeAmount { get; set; }
     public TimeUnit TimeUnit { get; set; } = TimeUnit.Months;
 

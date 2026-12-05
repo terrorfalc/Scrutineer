@@ -9,6 +9,7 @@ public class LogEntryTests
 
     [TestCase(5, 9, 500L, false)]   // earlier date never counts, whatever the order
     [TestCase(5, 10, 50L, false)]   // same day, logged before the entry
+    [TestCase(5, 10, 100L, true)]   // same day, equal order: counts as after the entry
     [TestCase(5, 10, 150L, true)]   // same day, logged after the entry
     [TestCase(5, 11, 50L, true)]    // later date always counts
     public void Precedes_uses_date_then_recording_order(int m, int d, long seq, bool expected)

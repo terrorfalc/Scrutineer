@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Scrutineer.Domain.Usage;
@@ -25,7 +26,7 @@ public class LogUseTests
     private static async Task<CommandResult> Log(TestDatabase db, string userId, LogUseCommand command, DateTimeOffset? now = null)
     {
         using var ctx = db.NewContext();
-        var clock = new Clock(new FakeTimeProvider(now ?? Now), Options.Create(new ClockOptions()));
+        var clock = new Clock(new FakeTimeProvider(now ?? Now), Options.Create(new ClockOptions()), NullLogger<Clock>.Instance);
         return await new LogUse(ctx, clock, new CheckOdometerReading(ctx)).Execute(userId, command);
     }
 

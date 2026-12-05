@@ -214,4 +214,31 @@ public class ItemPagesTests
         Assert.That(WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()), Does.Contain("Choose days, months or years."));
         Assert.That((await client.GetAsync($"/cars/{carId}")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
     }
+
+    [TestCase(0, "its 0 log entries?")]
+    [TestCase(1, "its 1 log entry?")]
+    [TestCase(2, "its 2 log entries?")]
+    public async Task Remove_confirmation_counts_log_entries_in_the_right_plural(int entries, string expected)
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(factory, carId, "Brake fluid");
+        await using (var ctx = factory.NewContext())
+        {
+            var item = await ctx.Items.Include(i => i.Entries).SingleAsync(i => i.Id == itemId);
+            for (var n = 0; n < entries; n++)
+                item.Entries.Add(new LogEntryRecord
+                {
+                    Date = new DateOnly(2027, 5, 1 + n), Outcome = LogOutcome.Done,
+                    RecordedAtUtc = new DateTime(2027, 5, 1 + n, 9, 0, 0, DateTimeKind.Utc),
+                });
+            await ctx.SaveChangesAsync();
+        }
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/items/{itemId}/remove"));
+
+        Assert.That(html, Does.Contain(expected));
+        Assert.That(html, Does.Contain("This can't be undone."));
+    }
 }

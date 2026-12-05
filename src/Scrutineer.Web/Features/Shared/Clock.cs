@@ -2,19 +2,22 @@ using Microsoft.Extensions.Options;
 
 namespace Scrutineer.Web.Features.Shared;
 
-public sealed class Clock(TimeProvider time, IOptions<ClockOptions> options)
+public sealed class Clock(TimeProvider time, IOptions<ClockOptions> options, ILogger<Clock> logger)
 {
-    private readonly TimeZoneInfo _timeZone = Resolve(options.Value.TimeZoneId);
+    private readonly TimeZoneInfo _timeZone = Resolve(options.Value.TimeZoneId, logger);
 
     public DateOnly Today()
         => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(), _timeZone).DateTime);
 
     public DateTime UtcNow() => time.GetUtcNow().UtcDateTime;
 
-    private static TimeZoneInfo Resolve(string timeZoneId)
+    private static TimeZoneInfo Resolve(string timeZoneId, ILogger logger)
     {
         try { return TimeZoneInfo.FindSystemTimeZoneById(timeZoneId); }
         catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
-        { return TimeZoneInfo.Utc; }
+        {
+            logger.LogWarning(ex, "Time zone '{TimeZoneId}' was not found; falling back to UTC, so \"today\" may be wrong around midnight.", timeZoneId);
+            return TimeZoneInfo.Utc;
+        }
     }
 }

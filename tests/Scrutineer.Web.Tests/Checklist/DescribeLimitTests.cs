@@ -69,8 +69,19 @@ public class DescribeLimitTests
         => Assert.That(WearText(DueStatus.Due, null, guide: true, used: 1.2m, roadMiles: 6000), Is.EqualTo("roughly 0 road miles left"));
 
     [Test]
-    public void Wear_otherwise_shows_percent_used()
-        => Assert.That(WearText(DueStatus.Ok, null, used: 0.456m), Is.EqualTo("46% used"));
+    public void Wear_without_a_typical_share_or_road_life_counts_outings_of_a_type_it_lists()
+        => Assert.That(WearText(DueStatus.Ok, null, used: 0.456m), Is.EqualTo("about 1 track day left"));
+
+    [Test]
+    public void Wear_never_reads_as_a_percentage()
+    {
+        var sprintOnly = new WearLimit(new Dictionary<int, decimal> { [UseTypeIds.Sprint] = 10m });
+
+        var text = Describe.Execute(new LimitResult(sprintOnly, DueStatus.Ok, 0.3m), ContextFor());
+
+        Assert.That(text, Is.EqualTo("about 7 sprints left"));
+        Assert.That(text, Does.Not.Contain("%"));
+    }
 
     [Test]
     public void Any_limit_needing_a_starting_point_reads_not_done_yet()

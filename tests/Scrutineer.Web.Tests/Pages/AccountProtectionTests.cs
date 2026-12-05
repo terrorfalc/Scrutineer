@@ -50,6 +50,25 @@ public class AccountProtectionTests
     }
 
     [Test]
+    public async Task Sign_in_page_hides_the_register_link_while_registration_is_closed()
+    {
+        using var factory = new ScrutineerAppFactory();
+        using var client = factory.CreateClientFor(null);
+
+        Assert.That(await client.GetStringAsync("/Account/Login"), Does.Not.Contain("Register as a new user"));
+    }
+
+    [Test]
+    public async Task Sign_in_page_offers_the_register_link_once_registration_is_open()
+    {
+        using var factory = new ScrutineerAppFactory();
+        using var open = factory.WithWebHostBuilder(b => b.UseSetting("Scrutineer:Registration:Open", "true"));
+        using var client = open.CreateClient();
+
+        Assert.That(await client.GetStringAsync("/Account/Login"), Does.Contain("Register as a new user"));
+    }
+
+    [Test]
     public async Task Five_wrong_passwords_lock_the_account()
     {
         using var factory = new ScrutineerAppFactory();

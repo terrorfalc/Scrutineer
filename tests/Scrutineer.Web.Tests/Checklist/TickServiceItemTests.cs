@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Scrutineer.Domain.Due;
@@ -17,7 +18,7 @@ public class TickServiceItemTests
     private static readonly DateOnly June1 = new(2027, 6, 1);
     private static readonly DateTimeOffset Evening = new(2027, 6, 1, 18, 0, 0, TimeSpan.Zero);
 
-    private static Clock ClockOver(FakeTimeProvider time) => new(time, Options.Create(new ClockOptions()));
+    private static Clock ClockOver(FakeTimeProvider time) => new(time, Options.Create(new ClockOptions()), NullLogger<Clock>.Instance);
 
     private static async Task<int> ItemId(TestDatabase db, int carId, string name)
     {

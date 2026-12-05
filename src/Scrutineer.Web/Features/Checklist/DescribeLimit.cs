@@ -32,13 +32,7 @@ public sealed class DescribeLimit
         var estimate = wear.GuideOnly ? "roughly" : "about";
 
         if (result.TypicalOutingsLeft is { } left)
-        {
-            var names = context.Names[context.TypicalUseTypeId];
-            var whole = (int)Math.Max(0, Math.Floor(left));
-            return whole < 1
-                ? $"less than 1 {names.Singular} left"
-                : $"{estimate} {whole} {(whole == 1 ? names.Singular : names.Plural)} left";
-        }
+            return OutingsLeft(estimate, left, context.Names[context.TypicalUseTypeId]);
 
         var used = result.WearUsed ?? 0m;
         if (wear.RoadMilesLife is { } roadLife)
@@ -47,7 +41,19 @@ public sealed class DescribeLimit
             return $"{estimate} {miles.ToString("N0", Culture)} road miles left";
         }
 
-        return $"{Math.Round(used * 100m, MidpointRounding.AwayFromZero).ToString("0", Culture)}% used";
+        // No typical share to count in: say how many outings of the first listed type are left, never a percentage.
+        var listed = wear.LifeByUseType.OrderBy(p => p.Key).FirstOrDefault(p => context.Names.ContainsKey(p.Key));
+        return listed.Value > 0
+            ? OutingsLeft(estimate, (1m - used) * listed.Value, context.Names[listed.Key])
+            : "";
+    }
+
+    private static string OutingsLeft(string estimate, decimal left, UseTypeNames names)
+    {
+        var whole = (int)Math.Max(0, Math.Floor(left));
+        return whole < 1
+            ? $"less than 1 {names.Singular} left"
+            : $"{estimate} {whole} {(whole == 1 ? names.Singular : names.Plural)} left";
     }
 
     private static string DescribeOutings(OutingsLimit limit, LimitResult result, WordingContext context)
