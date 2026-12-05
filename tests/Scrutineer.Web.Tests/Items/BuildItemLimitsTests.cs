@@ -97,4 +97,27 @@ public class BuildItemLimitsTests
 
         Assert.That(Build(form).Errors["Name"], Is.EqualTo("Give the item a name."));
     }
+
+    [Test]
+    public void Unknown_outings_use_type_is_rejected()
+    {
+        var form = Form();
+        form.OutingsCount = 1;
+        form.OutingsUseTypeIds = [99];
+
+        Assert.That(Build(form).Errors["OutingsUseTypeIds"], Is.EqualTo("Choose outing types from the list."));
+    }
+
+    [Test]
+    public void Duplicate_outings_use_types_are_stored_once()
+    {
+        var form = Form();
+        form.OutingsCount = 1;
+        form.OutingsUseTypeIds = [2, 2];
+
+        var result = Build(form);
+
+        Assert.That(result.Errors, Is.Empty);
+        Assert.That(result.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { 2 }));
+    }
 }

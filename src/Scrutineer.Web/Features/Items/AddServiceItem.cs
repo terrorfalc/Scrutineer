@@ -10,7 +10,7 @@ public sealed class AddServiceItem(ScrutineerDbContext db, BuildItemLimits build
     public async Task<CommandResult<int>> Execute(string userId, int carId, ItemForm form, CancellationToken ct = default)
     {
         if (!await db.Cars.OwnedBy(userId).AnyAsync(c => c.Id == carId, ct))
-            return new CommandResult<int>(false, new Dictionary<string, string>(), 0);
+            return CommandResult<int>.NotFound();
 
         var useTypeIds = await db.UseTypes.VisibleTo(userId).Select(t => t.Id).ToListAsync(ct);
         var built = build.Execute(form, useTypeIds);

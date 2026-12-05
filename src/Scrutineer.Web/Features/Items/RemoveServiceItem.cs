@@ -11,7 +11,7 @@ public sealed class RemoveServiceItem(ScrutineerDbContext db)
         var item = await db.Items
             .FirstOrDefaultAsync(i => i.Id == itemId && db.Cars.Any(c => c.Id == i.CarId && c.OwnerId == userId), ct);
         if (item is null)
-            return new CommandResult<int>(false, new Dictionary<string, string>(), 0);
+            return CommandResult<int>.NotFound();
 
         db.Items.Remove(item);
         await db.SaveChangesAsync(ct);

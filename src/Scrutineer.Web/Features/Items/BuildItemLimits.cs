@@ -38,6 +38,10 @@ public sealed class BuildItemLimits
         if (form.OutingsCount is { } count && (count < 1 || count > MaxCount))
             errors["OutingsCount"] = "Enter how many outings, 1 or more, or leave it blank.";
 
+        var outingsUseTypeIds = form.OutingsUseTypeIds.Distinct().ToList();
+        if (outingsUseTypeIds.Any(id => !knownUseTypeIds.Contains(id)))
+            errors["OutingsUseTypeIds"] = "Choose outing types from the list.";
+
         if (form.TimeAmount is { } amount && (amount < 1 || amount > MaxCount))
             errors["TimeAmount"] = "Enter how many days, months or years, 1 or more, or leave it blank.";
 
@@ -50,7 +54,7 @@ public sealed class BuildItemLimits
             });
 
         if (form.OutingsCount is { } outings)
-            limits.Add(new OutingsLimitRecord { Count = outings, UseTypeIds = [.. form.OutingsUseTypeIds] });
+            limits.Add(new OutingsLimitRecord { Count = outings, UseTypeIds = outingsUseTypeIds });
 
         if (form.TimeAmount is { } time)
             limits.Add(new TimeLimitRecord { Unit = form.TimeUnit, Amount = time });
