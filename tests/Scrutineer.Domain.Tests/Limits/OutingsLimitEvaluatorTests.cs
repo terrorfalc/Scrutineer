@@ -30,6 +30,11 @@ public class OutingsLimitEvaluatorTests
             Uses((4, 1, UseTypeIds.TrackDay), (4, 2, UseTypeIds.TrackDay)), Ctx).Status, Is.EqualTo(DueStatus.Ok));
 
     [Test]
+    public void Type_filter_counts_matching_types()
+        => Assert.That(_sut.Evaluate(new OutingsLimit(1, new HashSet<int> { UseTypeIds.Sprint }), Baseline,
+            Uses((4, 1, UseTypeIds.Sprint)), Ctx).Status, Is.EqualTo(DueStatus.Due));
+
+    [Test]
     public void Same_day_outing_counts_earlier_does_not()
         => Assert.That(_sut.Evaluate(new OutingsLimit(1), Baseline,
             Uses((2, 28, UseTypeIds.TrackDay), (3, 1, UseTypeIds.TrackDay)), Ctx).Status, Is.EqualTo(DueStatus.Due));
