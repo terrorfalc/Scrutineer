@@ -39,7 +39,7 @@ public class TickServiceItemTests
     private static async Task<CommandResult<int>> Tick(TestDatabase db, string userId, Clock clock, TickCommand command)
     {
         await using var ctx = db.NewContext();
-        return await new TickServiceItem(ctx, clock).Execute(userId, command);
+        return await new TickServiceItem(ctx, clock, new CheckOdometerReading(ctx)).Execute(userId, command);
     }
 
     private static TickCommand Command(int itemId, LogOutcome outcome, DateOnly? date = null)
@@ -162,5 +162,27 @@ public class TickServiceItemTests
         Assert.That(result.Found, Is.False);
         await using var ctx = db.NewContext();
         Assert.That(ctx.Entries.Count(), Is.Zero);
+    }
+
+    [Test]
+    public async Task Odometer_lower_than_the_cars_readings_is_refused()
+    {
+        using var db = new TestDatabase();
+        var carId = await db.AddTemplateCarAsync(TestDatabase.UserA);
+        await using (var ctx = db.NewContext())
+        {
+            var car = await ctx.Cars.Include(c => c.Readings).SingleAsync(c => c.Id == carId);
+            car.Readings.Add(new OdometerRecord { Date = new DateOnly(2027, 5, 1), Miles = 12000 });
+            await ctx.SaveChangesAsync();
+        }
+        var itemId = await ItemId(db, carId, "Brake fluid");
+
+        var result = await Tick(db, TestDatabase.UserA, TestClock.At(Evening),
+            new TickCommand(itemId, LogOutcome.Done, June1, 1000, null, null));
+
+        Assert.That(result.Succeeded, Is.False);
+        Assert.That(result.Errors["Odometer"], Does.StartWith("That's lower than the 12,000 miles"));
+        await using var check = db.NewContext();
+        Assert.That(check.Entries.Count(), Is.Zero);
     }
 }

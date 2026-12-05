@@ -6,6 +6,7 @@ using Scrutineer.Web.Data.Records;
 using Scrutineer.Web.Features.Checklist;
 using Scrutineer.Web.Features.History;
 using Scrutineer.Web.Features.Items;
+using Scrutineer.Web.Features.Usage;
 using Scrutineer.Web.Tests.Infrastructure;
 
 namespace Scrutineer.Web.Tests.History;
@@ -54,7 +55,7 @@ public class EntryEditTests
         var entryId = await SeedEntry(db, carId, new DateOnly(2027, 5, 1));
 
         await using var ctx = db.NewContext();
-        var result = await new UpdateLogEntry(ctx, TestClock.On(June1))
+        var result = await new UpdateLogEntry(ctx, TestClock.On(June1), new CheckOdometerReading(ctx))
             .Execute(TestDatabase.UserA, Command(entryId, new DateOnly(2027, 5, 1), LogOutcome.Checked));
 
         Assert.That(result.Succeeded, Is.False);
@@ -73,7 +74,7 @@ public class EntryEditTests
 
         await using (var ctx = db.NewContext())
         {
-            var result = await new UpdateLogEntry(ctx, TestClock.On(June1))
+            var result = await new UpdateLogEntry(ctx, TestClock.On(June1), new CheckOdometerReading(ctx))
                 .Execute(TestDatabase.UserA, Command(entryId, new DateOnly(2027, 4, 1)));
             Assert.That(result.Succeeded, Is.True);
             Assert.That(result.Value, Is.EqualTo(carId));
@@ -124,7 +125,7 @@ public class EntryEditTests
 
         await using var ctx = db.NewContext();
         Assert.That(await new GetEntryForEdit(ctx).Execute(TestDatabase.UserB, entryId), Is.Null);
-        var update = await new UpdateLogEntry(ctx, TestClock.On(June1))
+        var update = await new UpdateLogEntry(ctx, TestClock.On(June1), new CheckOdometerReading(ctx))
             .Execute(TestDatabase.UserB, Command(entryId, new DateOnly(2027, 4, 1)));
         Assert.That(update.Found, Is.False);
         Assert.That((await new DeleteLogEntry(ctx).Execute(TestDatabase.UserB, entryId)).Found, Is.False);
@@ -142,7 +143,32 @@ public class EntryEditTests
 
         await using var ctx = db.NewContext();
         Assert.That(await new GetEntryForEdit(ctx).Execute(TestDatabase.UserA, 999), Is.Null);
-        Assert.That((await new UpdateLogEntry(ctx, TestClock.On(June1)).Execute(TestDatabase.UserA, Command(999, June1))).Found, Is.False);
+        Assert.That((await new UpdateLogEntry(ctx, TestClock.On(June1), new CheckOdometerReading(ctx)).Execute(TestDatabase.UserA, Command(999, June1))).Found, Is.False);
         Assert.That((await new DeleteLogEntry(ctx).Execute(TestDatabase.UserA, 999)).Found, Is.False);
+    }
+
+    [Test]
+    public async Task Odometer_lower_than_the_cars_readings_is_refused()
+    {
+        using var db = new TestDatabase();
+        var carId = await db.AddTemplateCarAsync(TestDatabase.UserA);
+        var entryId = await SeedEntry(db, carId, new DateOnly(2027, 5, 1));
+        await using (var seed = db.NewContext())
+        {
+            var car = await seed.Cars.Include(c => c.Readings).SingleAsync(c => c.Id == carId);
+            car.Readings.Add(new OdometerRecord { Date = new DateOnly(2027, 4, 1), Miles = 12000 });
+            await seed.SaveChangesAsync();
+        }
+
+        await using var ctx = db.NewContext();
+        var result = await new UpdateLogEntry(ctx, TestClock.On(June1), new CheckOdometerReading(ctx))
+            .Execute(TestDatabase.UserA, new UpdateEntryCommand(entryId, new DateOnly(2027, 5, 1), LogOutcome.Done, 1000, "changed", null));
+
+        Assert.That(result.Succeeded, Is.False);
+        Assert.That(result.Errors["Odometer"], Does.StartWith("That's lower than the 12,000 miles"));
+        await using var check = db.NewContext();
+        var entry = await check.Entries.SingleAsync();
+        Assert.That(entry.Odometer, Is.EqualTo(12000));
+        Assert.That(entry.Notes, Is.EqualTo("Motul RBF600"));
     }
 }

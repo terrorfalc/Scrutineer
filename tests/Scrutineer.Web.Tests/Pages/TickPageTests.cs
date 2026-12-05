@@ -129,4 +129,26 @@ public class TickPageTests
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(await client.GetStringAsync($"/cars/{carId}"), Does.Not.Contain("check after"));
     }
+
+    [Test]
+    public async Task Odometer_below_the_cars_readings_shows_the_message_beside_the_field()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(factory, carId, FrontPads);
+        await using (var ctx = factory.NewContext())
+        {
+            var car = await ctx.Cars.Include(c => c.Readings).SingleAsync(c => c.Id == carId);
+            car.Readings.Add(new OdometerRecord { Date = new DateOnly(2027, 5, 1), Miles = 12000 });
+            await ctx.SaveChangesAsync();
+        }
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var response = await FormPost.PostAsync(client, $"/items/{itemId}/tick", "tick",
+            new Dictionary<string, string> { ["Input.Outcome"] = "Checked", ["Input.Date"] = "2027-06-01", ["Input.Odometer"] = "1000" });
+        var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(html, Does.Contain("That's lower than the 12,000 miles"));
+    }
 }
