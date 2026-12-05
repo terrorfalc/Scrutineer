@@ -4,6 +4,7 @@ using Scrutineer.Domain.Limits;
 using Scrutineer.Domain.Wear;
 using Scrutineer.Web.Features.Cars;
 using Scrutineer.Web.Features.Checklist;
+using Scrutineer.Web.Features.Items;
 using Scrutineer.Web.Features.Usage;
 
 namespace Scrutineer.Web.Features.Shared;
@@ -49,6 +50,14 @@ public static class ServiceRegistration
         services.AddScoped<GetTickForm>();
         services.AddScoped<TickServiceItem>();
 
+        services.AddScoped<GetItemDetail>();
+        services.AddScoped<GetItemForm>();
+        services.AddScoped<GetNewItemForm>();
+        services.AddScoped<UpdateServiceItem>();
+        services.AddScoped<AddServiceItem>();
+        services.AddScoped<RemoveServiceItem>();
+
+        services.AddSingleton<BuildItemLimits>();
         services.AddSingleton<DescribeLimit>();
         services.AddSingleton<DescribeChecklistItem>();
 
