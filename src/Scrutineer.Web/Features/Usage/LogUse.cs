@@ -18,7 +18,7 @@ public sealed class LogUse(ScrutineerDbContext db, Clock clock, CheckOdometerRea
             return CommandResult.NotFound();
 
         var useTypeVisible = await db.UseTypes.VisibleTo(userId).AnyAsync(t => t.Id == command.UseTypeId, ct);
-        var fields = CheckUseFields.Execute(useTypeVisible, command.Date, clock.Today(), command.Venue, command.Notes);
+        var fields = CheckUseFields.Execute(useTypeVisible, command.Intensity, command.Date, clock.Today(), command.Venue, command.Notes);
         var errors = new Dictionary<string, string>(fields.Errors);
 
         if (command.Odometer is { } miles)

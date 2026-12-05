@@ -194,4 +194,24 @@ public class ItemPagesTests
         await using var ctx = factory.NewContext();
         return await ctx.Items.Where(i => i.CarId == carId && i.Name == name).Select(i => i.Id).SingleAsync();
     }
+
+    [Test]
+    public async Task Edit_with_an_undefined_time_unit_shows_the_message_and_the_car_still_loads()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(factory, carId, "Brake fluid");
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var response = await FormPost.PostAsync(client, $"/items/{itemId}/edit", "edit-item",
+            new Dictionary<string, string>
+            {
+                ["Input.Name"] = "Brake fluid", ["Input.Kind"] = "Service",
+                ["Input.TimeAmount"] = "12", ["Input.TimeUnit"] = "7",
+            });
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()), Does.Contain("Choose days, months or years."));
+        Assert.That((await client.GetAsync($"/cars/{carId}")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
+    }
 }

@@ -160,4 +160,17 @@ public class LogUseTests
         Assert.That(ctx.Uses.Count(), Is.Zero);
         Assert.That(ctx.Readings.Count(), Is.Zero);
     }
+
+    [Test]
+    public async Task Undefined_intensity_is_refused_and_nothing_is_saved()
+    {
+        using var db = new TestDatabase();
+        var carId = AddCar(db);
+
+        var result = await Log(db, TestDatabase.UserA, Command(carId) with { Intensity = (Intensity)7 });
+
+        Assert.That(result.Errors["Intensity"], Is.EqualTo("Choose how hard you drove."));
+        using var ctx = db.NewContext();
+        Assert.That(ctx.Uses.Count(), Is.Zero);
+    }
 }

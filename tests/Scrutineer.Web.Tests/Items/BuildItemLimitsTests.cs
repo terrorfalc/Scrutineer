@@ -1,3 +1,4 @@
+using Scrutineer.Domain.Items;
 using Scrutineer.Domain.Limits;
 using Scrutineer.Domain.Usage;
 using Scrutineer.Web.Data.Records;
@@ -119,5 +120,29 @@ public class BuildItemLimitsTests
 
         Assert.That(result.Errors, Is.Empty);
         Assert.That(result.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { 2 }));
+    }
+
+    [Test]
+    public void Undefined_time_unit_is_rejected()
+    {
+        var form = Form();
+        form.TimeAmount = 12;
+        form.TimeUnit = (TimeUnit)7;
+
+        var result = Build(form);
+
+        Assert.That(result.Errors["TimeUnit"], Is.EqualTo("Choose days, months or years."));
+    }
+
+    [Test]
+    public void Undefined_kind_is_rejected()
+    {
+        var form = Form();
+        form.TimeAmount = 12;
+        form.Kind = (ItemKind)5;
+
+        var result = Build(form);
+
+        Assert.That(result.Errors["Kind"], Is.EqualTo("Choose Service or Inspect and replace."));
     }
 }

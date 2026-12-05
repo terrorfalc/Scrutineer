@@ -41,4 +41,13 @@ public class CheckLogEntryFieldsTests
         Assert.That(result.Notes, Is.EqualTo("note"));
         Assert.That(result.Part, Is.Null);
     }
+
+    [TestCase(ItemKind.Service)]
+    [TestCase(ItemKind.InspectAndReplace)]
+    public void Undefined_outcome_is_refused(ItemKind kind)
+    {
+        var result = CheckLogEntryFields.Execute(kind, (LogOutcome)9, Today, Today, null, null, null);
+
+        Assert.That(result.Errors["Outcome"], Is.EqualTo("Choose what you did."));
+    }
 }

@@ -36,6 +36,7 @@ public static class CheckLogEntryFields
         return new LogEntryFieldsResult(errors, cleanNotes, part);
     }
 
+    // An undefined outcome fails both arms below, so it is refused with the same message.
     private static bool Accepts(ItemKind kind, LogOutcome outcome) => kind switch
     {
         ItemKind.Service => outcome == LogOutcome.Done,

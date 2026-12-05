@@ -19,7 +19,7 @@ public sealed class UpdateUse(ScrutineerDbContext db, Clock clock)
             return CommandResult<int>.NotFound();
 
         var useTypeVisible = await db.UseTypes.VisibleTo(userId).AnyAsync(t => t.Id == command.UseTypeId, ct);
-        var fields = CheckUseFields.Execute(useTypeVisible, command.Date, clock.Today(), command.Venue, command.Notes);
+        var fields = CheckUseFields.Execute(useTypeVisible, command.Intensity, command.Date, clock.Today(), command.Venue, command.Notes);
         if (fields.Errors.Count > 0)
             return new CommandResult<int>(true, fields.Errors, 0);
 

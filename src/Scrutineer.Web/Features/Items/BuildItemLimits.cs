@@ -21,6 +21,12 @@ public sealed class BuildItemLimits
         if (name.Length is 0 or > MaxNameLength)
             errors["Name"] = "Give the item a name.";
 
+        if (!Enum.IsDefined(form.Kind))
+            errors["Kind"] = "Choose Service or Inspect and replace.";
+
+        if (!Enum.IsDefined(form.TimeUnit))
+            errors["TimeUnit"] = "Choose days, months or years.";
+
         var lives = new List<WearLifeRecord>();
         foreach (var (useTypeId, life) in form.WearLife.OrderBy(p => p.Key))
         {

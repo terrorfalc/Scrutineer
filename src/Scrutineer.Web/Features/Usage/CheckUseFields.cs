@@ -1,3 +1,4 @@
+using Scrutineer.Domain.Usage;
 using Scrutineer.Web.Features.Shared;
 
 namespace Scrutineer.Web.Features.Usage;
@@ -10,12 +11,15 @@ public static class CheckUseFields
     private const int MaxNotesLength = 1000;
 
     public static UseFieldsResult Execute(
-        bool useTypeVisible, DateOnly date, DateOnly today, string? venue, string? notes)
+        bool useTypeVisible, Intensity intensity, DateOnly date, DateOnly today, string? venue, string? notes)
     {
         var errors = new Dictionary<string, string>();
 
         if (!useTypeVisible)
             errors["UseTypeId"] = "Choose what kind of outing it was.";
+
+        if (!Enum.IsDefined(intensity))
+            errors["Intensity"] = "Choose how hard you drove.";
 
         if (date > today)
             errors["Date"] = "That date is in the future.";
