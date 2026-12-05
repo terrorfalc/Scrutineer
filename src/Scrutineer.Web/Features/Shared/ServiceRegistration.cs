@@ -3,6 +3,7 @@ using Scrutineer.Domain.Due;
 using Scrutineer.Domain.Limits;
 using Scrutineer.Domain.Wear;
 using Scrutineer.Web.Features.Cars;
+using Scrutineer.Web.Features.Checklist;
 using Scrutineer.Web.Features.Usage;
 
 namespace Scrutineer.Web.Features.Shared;
@@ -43,6 +44,9 @@ public static class ServiceRegistration
         services.AddScoped<GetCarHeader>();
         services.AddScoped<LogUse>();
         services.AddScoped<GetLogUseDefaults>();
+
+        services.AddSingleton<DescribeLimit>();
+        services.AddSingleton<DescribeChecklistItem>();
 
         return services;
     }
