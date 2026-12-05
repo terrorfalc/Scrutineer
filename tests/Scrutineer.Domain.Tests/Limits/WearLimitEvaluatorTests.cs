@@ -100,4 +100,12 @@ public class WearLimitEvaluatorTests
         var result = _sut.Evaluate(limit, Baseline, Days(1), Ctx);
         Assert.That(Math.Floor(result.TypicalOutingsLeft!.Value), Is.EqualTo(5m));
     }
+
+    [Test]
+    public void Same_day_change_logged_after_the_outing_starts_fresh()
+    {
+        var baseline = new LogEntry(TestData.D(2027, 4, 1), LogOutcome.Done, Sequence: 2);
+        var usage = new CarUsage(new[] { new Use(TestData.D(2027, 4, 1), UseTypeIds.TrackDay, Intensity.Typical, 1) }, Array.Empty<OdometerReading>());
+        Assert.That(_sut.Evaluate(ThreeTrackDays, baseline, usage, Ctx).WearUsed, Is.EqualTo(0m));
+    }
 }

@@ -37,4 +37,13 @@ public class BaselineSelectorTests
         Assert.That(_sut.Select(ItemKind.Service, Wear, Array.Empty<LogEntry>()), Is.Null);
         Assert.That(_sut.Select(ItemKind.InspectAndReplace, Wear, new[] { CheckedMay }), Is.Null);
     }
+
+    [Test]
+    public void Same_date_entries_pick_the_later_recorded()
+    {
+        var first = new LogEntry(TestData.D(2027, 5, 1), LogOutcome.Done, Sequence: 1);
+        var second = first with { Sequence = 2 };
+        Assert.That(_sut.Select(ItemKind.Service, new TimeLimit(TimeUnit.Months, 12), new[] { second, first }), Is.EqualTo(second));
+        Assert.That(_sut.Select(ItemKind.Service, new TimeLimit(TimeUnit.Months, 12), new[] { first, second }), Is.EqualTo(second));
+    }
 }

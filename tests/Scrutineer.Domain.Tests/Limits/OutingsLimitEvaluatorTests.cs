@@ -38,4 +38,14 @@ public class OutingsLimitEvaluatorTests
     public void Same_day_outing_counts_earlier_does_not()
         => Assert.That(_sut.Evaluate(new OutingsLimit(1), Baseline,
             Uses((2, 28, UseTypeIds.TrackDay), (3, 1, UseTypeIds.TrackDay)), Ctx).Status, Is.EqualTo(DueStatus.Due));
+
+    [Test]
+    public void Same_day_check_logged_after_the_outing_clears_it()
+    {
+        var baseline = new LogEntry(TestData.D(2027, 4, 1), LogOutcome.Checked, Sequence: 2);
+        var usage = new CarUsage(new[] { new Use(TestData.D(2027, 4, 1), UseTypeIds.TrackDay, Intensity.Typical, 1) }, Array.Empty<OdometerReading>());
+        var result = _sut.Evaluate(new OutingsLimit(1), baseline, usage, Ctx);
+        Assert.That(result.Status, Is.EqualTo(DueStatus.Ok));
+        Assert.That(result.OutingsLeft, Is.EqualTo(1));
+    }
 }

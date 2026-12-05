@@ -139,7 +139,7 @@ Mixed use adds up naturally: a friend whose pads last 4 track days or 12 sprints
 
 **Driving to the track is double-counted** (the odometer includes the track miles too). Accepted: the extra share is tiny next to a track day's share, and it errs towards earlier maintenance. *(Designer's call.)*
 
-**Same-day ordering:** a use on the same date as a log entry counts as *after* the entry (errs towards earlier maintenance). *(Designer's call.)*
+**Same-day ordering:** a use on the same date as a log entry counts as after the entry if it was recorded after it, and as before it if it was recorded before it. Owners log at home after the event, so a check ticked the same evening clears the item. When the order isn't known, the use counts as after (errs towards earlier maintenance). *(Revised 5 Dec 2026.)*
 
 ### 5.3 Kinds of limit
 
@@ -193,9 +193,11 @@ Track-car template items (from the vision doc), with their kind:
 | Gearbox oil | Service | Wear (track days, road miles) · Years |
 | Wheel nut torque check | Service | Outings 1 |
 | Alignment check | Service | Wear (track days) · Months |
-| Harness and seat check | Service | Outings 1 · Years (harness age) |
+| Harness and seat check | Inspect and replace | Outings 1 · Years (harness age) |
 | Battery and kill switch | Service | Months |
 | Fire extinguisher service | Service | Years |
+
+Harness and seat check is Inspect and replace so that the per-outing *Checked* doesn't reset the harness age limit; only *Replaced* does.
 
 **The values are to be drafted by the builder and reviewed by the owner before release.** They are starting points the owner edits per car; the app says so on the setup screen. Placeholder use-type and intensity figures (owner to confirm):
 
@@ -283,6 +285,7 @@ The app has a web manifest and icons so it can be saved to the home screen. No s
 - **Open question 2 (editable use types):** seeded only in the first version; the table allows user-owned types later.
 - **Pads and tyres** become inspect-after-every-outing items with a guide-only wear estimate, rather than interval items.
 - **Monetisation dropped** from this phase (no premium, no payments).
+- **Revised during web planning (5 Dec):** same-day ordering uses recording order; the harness item is Inspect and replace.
 - **Shelved from MaintainMyAuto:** DVSA background refresh, MOT history, free-form schedule editor, all-vehicles timeline, Azure Functions.
 
 ## 10. Left to the builder

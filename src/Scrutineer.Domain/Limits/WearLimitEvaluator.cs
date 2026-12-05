@@ -16,7 +16,7 @@ public sealed class WearLimitEvaluator(WearShareCalculator wearShare, RoadMilesC
         if (limit is not WearLimit wear)
             throw new ArgumentException("Not a wear limit.", nameof(limit));
 
-        var usesSinceBaseline = usage.Uses.Where(u => u.Date >= baseline.Date).ToList();
+        var usesSinceBaseline = usage.Uses.Where(baseline.Precedes).ToList();
         var share = wearShare.Calculate(wear, usesSinceBaseline, roadMiles.Calculate(baseline, usage.Readings), context);
 
         var remaining = Math.Round(1m - share.Used, ComparisonDecimals);

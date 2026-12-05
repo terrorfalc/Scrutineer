@@ -12,7 +12,7 @@ public sealed class OutingsLimitEvaluator : ILimitEvaluator
         if (limit is not OutingsLimit outings)
             throw new ArgumentException("Not an outings limit.", nameof(limit));
 
-        var count = usage.Uses.Count(u => u.Date >= baseline.Date
+        var count = usage.Uses.Count(u => baseline.Precedes(u)
             && (outings.UseTypeIds is null || outings.UseTypeIds.Contains(u.UseTypeId)));
 
         var status = count > outings.Count ? DueStatus.Overdue

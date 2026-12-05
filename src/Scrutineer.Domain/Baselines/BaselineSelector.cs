@@ -9,6 +9,7 @@ public sealed class BaselineSelector
         => entries
             .Where(entry => ResetsLimit(kind, limit, entry))
             .OrderByDescending(entry => entry.Date)
+            .ThenByDescending(entry => entry.Sequence ?? long.MinValue)
             .FirstOrDefault();
 
     private static bool ResetsLimit(ItemKind kind, Limit limit, LogEntry entry)
