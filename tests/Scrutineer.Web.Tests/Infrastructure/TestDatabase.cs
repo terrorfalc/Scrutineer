@@ -17,7 +17,7 @@ internal sealed class TestDatabase : IDisposable
     {
         _connection = new SqliteConnection("DataSource=:memory:");
         _connection.Open();
-        Options = new DbContextOptionsBuilder<ScrutineerDbContext>().UseSqlite(_connection).Options;
+        Options = new DbContextOptionsBuilder<ScrutineerDbContext>().UseSqlite(_connection).AddInterceptors(new YieldingCommandInterceptor()).Options;
 
         using var ctx = NewContext();
         ctx.Database.EnsureCreated();

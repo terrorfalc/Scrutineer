@@ -20,7 +20,7 @@
     </EditForm>
 }
 
-@if (view is null)
+@if (loaded && view is null)
 {
     <MissingForm FormName="remove-item" />
 }
@@ -28,12 +28,14 @@
 @code {
     private readonly object confirm = new();
     private ItemDetailView? view;
+    private bool loaded;
 
     [Parameter] public int ItemId { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         view = await Get.Execute(User.Id, ItemId);
+        loaded = true;
     }
 
     private async Task Submit()

@@ -57,7 +57,7 @@
     </EditForm>
 }
 
-@if (defaults is null)
+@if (loaded && defaults is null)
 {
     <MissingForm FormName="log-use" />
 }
@@ -68,6 +68,8 @@
         [new("Light", "Light"), new("Typical", "Typical"), new("Heavy", "Heavy")];
 
     private LogUseDefaults? defaults;
+
+    private bool loaded;
     private IReadOnlyList<ChoiceOption> useTypeOptions = [];
     private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
 
@@ -78,6 +80,7 @@
     protected override async Task OnInitializedAsync()
     {
         defaults = await Get.Execute(User.Id, CarId);
+        loaded = true;
         if (defaults is null)
         {
             return;

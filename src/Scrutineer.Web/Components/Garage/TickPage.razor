@@ -25,13 +25,14 @@
     </nav>
 }
 
-@if (view is null)
+@if (loaded && view is null)
 {
     <MissingForm FormName="tick" />
 }
 
 @code {
     private TickFormView? view;
+    private bool loaded;
     private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
 
     [Parameter] public int ItemId { get; set; }
@@ -41,6 +42,7 @@
     protected override async Task OnInitializedAsync()
     {
         view = await Get.Execute(User.Id, ItemId);
+        loaded = true;
         if (view is null)
         {
             return;

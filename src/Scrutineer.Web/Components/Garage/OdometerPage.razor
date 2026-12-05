@@ -31,7 +31,7 @@
     </EditForm>
 }
 
-@if (header is null)
+@if (loaded && header is null)
 {
     <MissingForm FormName="odometer" />
 }
@@ -40,6 +40,8 @@
     private static readonly string[] Fields = ["Miles", "Date"];
 
     private CarHeader? header;
+
+    private bool loaded;
     private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
 
     [Parameter] public int CarId { get; set; }
@@ -49,6 +51,7 @@
     protected override async Task OnInitializedAsync()
     {
         header = await Get.Execute(User.Id, CarId);
+        loaded = true;
         if (header is null)
         {
             return;

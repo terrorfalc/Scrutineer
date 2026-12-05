@@ -36,7 +36,7 @@
     </nav>
 }
 
-@if (view is null)
+@if (loaded && view is null)
 {
     <MissingForm FormName="edit-item" />
 }
@@ -46,6 +46,8 @@
         [new("Service", "Service"), new("InspectAndReplace", "Inspect and replace")];
 
     private ItemFormView? view;
+
+    private bool loaded;
     private IReadOnlyCollection<string> fields = [];
     private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
 
@@ -56,6 +58,7 @@
     protected override async Task OnInitializedAsync()
     {
         view = await Get.Execute(User.Id, ItemId);
+        loaded = true;
         if (view is null)
         {
             return;

@@ -39,7 +39,7 @@ else if (view is not null)
     </nav>
 }
 
-@if (view is null)
+@if (loaded && view is null)
 {
     <MissingForm FormName="@(DeleteRequested == "1" ? "delete-entry" : "edit-entry")" />
 }
@@ -47,6 +47,7 @@ else if (view is not null)
 @code {
     private readonly object confirm = new();
     private EntryEditView? view;
+    private bool loaded;
     private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
 
     [Parameter] public int Id { get; set; }
@@ -58,6 +59,7 @@ else if (view is not null)
     protected override async Task OnInitializedAsync()
     {
         view = await Get.Execute(User.Id, Id);
+        loaded = true;
         if (view is null)
         {
             return;
