@@ -1,6 +1,5 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
-using Scrutineer.Domain.Items;
 using Scrutineer.Web.Data;
 
 namespace Scrutineer.Web.Features.History;
@@ -35,10 +34,10 @@ public sealed class GetCarHistory(ScrutineerDbContext db)
 
         var all = new List<Sortable>();
         all.AddRange(uses.Select(u => new Sortable(
-            new HistoryRow(HistoryKind.Use, u.Id, u.Date, UseSummary(useTypeNames[u.UseTypeId], u.Venue, u.Intensity.ToString())),
+            new HistoryRow(HistoryKind.Use, u.Id, u.Date, DescribeHistoryRow.Execute(useTypeNames[u.UseTypeId], u.Venue, u.Intensity)),
             0, u.RecordedAtUtc)));
         all.AddRange(entries.Select(x => new Sortable(
-            new HistoryRow(HistoryKind.Maintenance, x.Entry.Id, x.Entry.Date, $"{x.ItemName}: {OutcomePhrase(x.Entry.Outcome)}"),
+            new HistoryRow(HistoryKind.Maintenance, x.Entry.Id, x.Entry.Date, DescribeHistoryRow.Execute(x.ItemName, x.Entry.Outcome)),
             0, x.Entry.RecordedAtUtc)));
         all.AddRange(readings.Select(r => new Sortable(
             new HistoryRow(HistoryKind.Odometer, r.Id, r.Date, string.Create(Culture, $"Odometer {r.Miles:N0}")),
@@ -54,16 +53,4 @@ public sealed class GetCarHistory(ScrutineerDbContext db)
 
         return new CarHistoryView(car.Id, car.Name, rows);
     }
-
-    private static string UseSummary(string useType, string? venue, string intensity)
-        => venue is null
-            ? $"{useType}, {intensity.ToLowerInvariant()}"
-            : $"{useType} at {venue}, {intensity.ToLowerInvariant()}";
-
-    private static string OutcomePhrase(LogOutcome outcome) => outcome switch
-    {
-        LogOutcome.Done => "done",
-        LogOutcome.Checked => "checked, fine",
-        _ => "replaced",
-    };
 }

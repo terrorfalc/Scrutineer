@@ -15,7 +15,7 @@ public sealed class DescribeChecklistItem(DescribeLimit describeLimit)
 
     private string Headline(ItemKind kind, ServiceItemResult result, LatestOuting? latest, WordingContext context)
     {
-        var deciding = DecidingLimit(result);
+        var deciding = ChooseDecidingLimit.Execute(result);
 
         if (kind == ItemKind.InspectAndReplace
             && deciding is { Limit: OutingsLimit, Status: DueStatus.Due or DueStatus.Overdue })
@@ -31,15 +31,5 @@ public sealed class DescribeChecklistItem(DescribeLimit describeLimit)
     {
         var guide = result.Limits.FirstOrDefault(l => l.Limit is WearLimit { GuideOnly: true } && l.Status != DueStatus.NeedsStartingPoint);
         return guide is null ? null : describeLimit.Execute(guide, context);
-    }
-
-    /// <summary>Worst-status non-guide limit (earliest wins ties), else the first limit.</summary>
-    private static LimitResult? DecidingLimit(ServiceItemResult result)
-    {
-        LimitResult? worst = null;
-        foreach (var limit in result.Limits.Where(l => !l.Limit.GuideOnly))
-            if (worst is null || limit.Status > worst.Status) worst = limit;
-
-        return worst ?? result.Limits.FirstOrDefault();
     }
 }

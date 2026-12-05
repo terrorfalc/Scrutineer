@@ -40,7 +40,7 @@ public sealed class GetItemDetail(ScrutineerDbContext db, EvaluateCar evaluate, 
 
         var limits = current.Result.Limits
             .OrderBy(r => KindOrder(r.Limit))
-            .Select(r => new LimitLine(KindText(r.Limit), describe.Execute(r, context), r.Limit.GuideOnly, PercentUsed(r)))
+            .Select(r => DescribeLimitLine.Execute(r, describe.Execute(r, context)))
             .ToList();
 
         var entries = current.Item.Entries
@@ -51,17 +51,5 @@ public sealed class GetItemDetail(ScrutineerDbContext db, EvaluateCar evaluate, 
         return new ItemDetailView(itemId, car.Id, current.Item.Name, current.Item.Kind, current.Result.Status, limits, entries);
     }
 
-    private static int? PercentUsed(LimitResult result)
-        => result.Limit is WearLimit && result.WearUsed is { } used
-            ? (int)Math.Round(used * 100, MidpointRounding.AwayFromZero)
-            : null;
-
     private static int KindOrder(Limit limit) => limit switch { WearLimit => 0, OutingsLimit => 1, _ => 2 };
-
-    private static string KindText(Limit limit) => limit switch
-    {
-        WearLimit => "Wear",
-        OutingsLimit => "Outings",
-        _ => "Time",
-    };
 }
