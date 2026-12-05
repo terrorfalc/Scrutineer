@@ -20,4 +20,6 @@ public sealed record CommandResult<T>(bool Found, IReadOnlyDictionary<string, st
     : CommandResult(Found, Errors)
 {
     public static CommandResult<T> Ok(T value) => new(true, new Dictionary<string, string>(), value);
+
+    public static new CommandResult<T> NotFound() => new(false, new Dictionary<string, string>(), default);
 }

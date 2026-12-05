@@ -4,6 +4,7 @@ using Scrutineer.Domain.Limits;
 using Scrutineer.Domain.Wear;
 using Scrutineer.Web.Features.Cars;
 using Scrutineer.Web.Features.Checklist;
+using Scrutineer.Web.Features.History;
 using Scrutineer.Web.Features.Items;
 using Scrutineer.Web.Features.Usage;
 
@@ -56,6 +57,17 @@ public static class ServiceRegistration
         services.AddScoped<UpdateServiceItem>();
         services.AddScoped<AddServiceItem>();
         services.AddScoped<RemoveServiceItem>();
+
+        services.AddScoped<GetCarHistory>();
+        services.AddScoped<GetUseForEdit>();
+        services.AddScoped<UpdateUse>();
+        services.AddScoped<DeleteUse>();
+        services.AddScoped<GetReadingForEdit>();
+        services.AddScoped<UpdateOdometerReading>();
+        services.AddScoped<DeleteOdometerReading>();
+        services.AddScoped<GetEntryForEdit>();
+        services.AddScoped<UpdateLogEntry>();
+        services.AddScoped<DeleteLogEntry>();
 
         services.AddSingleton<BuildItemLimits>();
         services.AddSingleton<DescribeLimit>();
