@@ -20,6 +20,11 @@
     </EditForm>
 }
 
+@if (view is null)
+{
+    <MissingForm FormName="remove-item" />
+}
+
 @code {
     private readonly object confirm = new();
     private ItemDetailView? view;
@@ -29,8 +34,6 @@
     protected override async Task OnInitializedAsync()
     {
         view = await Get.Execute(User.Id, ItemId);
-        if (view is null)
-            Navigation.NotFound();
     }
 
     private async Task Submit()

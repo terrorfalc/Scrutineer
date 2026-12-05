@@ -31,6 +31,11 @@
     </EditForm>
 }
 
+@if (header is null)
+{
+    <MissingForm FormName="odometer" />
+}
+
 @code {
     private static readonly string[] Fields = ["Miles", "Date"];
 
@@ -46,7 +51,6 @@
         header = await Get.Execute(User.Id, CarId);
         if (header is null)
         {
-            Navigation.NotFound();
             return;
         }
 

@@ -38,6 +38,11 @@
     </EditForm>
 }
 
+@if (view is null)
+{
+    <MissingForm FormName="setup" />
+}
+
 @code {
     private SetupView? view;
     private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
@@ -54,7 +59,6 @@
         view = await Get.Execute(User.Id, CarId);
         if (view is null)
         {
-            Navigation.NotFound();
             return;
         }
 

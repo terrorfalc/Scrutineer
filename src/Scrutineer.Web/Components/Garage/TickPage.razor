@@ -25,6 +25,11 @@
     </nav>
 }
 
+@if (view is null)
+{
+    <MissingForm FormName="tick" />
+}
+
 @code {
     private TickFormView? view;
     private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
@@ -38,7 +43,6 @@
         view = await Get.Execute(User.Id, ItemId);
         if (view is null)
         {
-            Navigation.NotFound();
             return;
         }
 

@@ -1,0 +1,28 @@
+@* Stands in for a page's form when its data is missing or not the user's, so the answer is a 404 for GET and POST alike.
+   A POST can only be dispatched to a form that was rendered (otherwise it fails with 400), so on POST this renders the
+   named form and its submit answers 404. Calling NotFound while a form is being rendered breaks the renderer, so GET
+   asks for the 404 before anything else is rendered. *@
+@inject NavigationManager Navigation
+
+@if (posting)
+{
+    <EditForm Model="placeholder" FormName="@FormName" OnSubmit="OnSubmit" method="post"></EditForm>
+}
+
+@code {
+    private readonly object placeholder = new();
+    private bool posting;
+
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
+    [Parameter, EditorRequired] public string FormName { get; set; } = "";
+
+    protected override void OnInitialized()
+    {
+        posting = HttpMethods.IsPost(Http?.Request.Method ?? "");
+        if (!posting)
+            Navigation.NotFound();
+    }
+
+    private void OnSubmit() => Navigation.NotFound();
+}

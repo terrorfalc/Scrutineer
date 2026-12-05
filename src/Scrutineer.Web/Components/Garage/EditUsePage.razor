@@ -65,6 +65,11 @@ else if (view is not null)
     </nav>
 }
 
+@if (view is null)
+{
+    <MissingForm FormName="@(DeleteRequested == "1" ? "delete-use" : "edit-use")" />
+}
+
 @code {
     private static readonly string[] Fields = ["UseTypeId", "Date", "Venue", "Intensity", "Notes"];
     private static readonly IReadOnlyList<ChoiceOption> intensityOptions =
@@ -86,7 +91,6 @@ else if (view is not null)
         view = await Get.Execute(User.Id, Id);
         if (view is null)
         {
-            Navigation.NotFound();
             return;
         }
 

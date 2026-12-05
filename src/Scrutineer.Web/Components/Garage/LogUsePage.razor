@@ -57,6 +57,11 @@
     </EditForm>
 }
 
+@if (defaults is null)
+{
+    <MissingForm FormName="log-use" />
+}
+
 @code {
     private static readonly string[] Fields = ["UseTypeId", "Date", "Venue", "Intensity", "Odometer", "Notes"];
     private static readonly IReadOnlyList<ChoiceOption> intensityOptions =
@@ -75,7 +80,6 @@
         defaults = await Get.Execute(User.Id, CarId);
         if (defaults is null)
         {
-            Navigation.NotFound();
             return;
         }
 

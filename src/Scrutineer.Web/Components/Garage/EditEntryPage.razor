@@ -39,6 +39,11 @@ else if (view is not null)
     </nav>
 }
 
+@if (view is null)
+{
+    <MissingForm FormName="@(DeleteRequested == "1" ? "delete-entry" : "edit-entry")" />
+}
+
 @code {
     private readonly object confirm = new();
     private EntryEditView? view;
@@ -55,7 +60,6 @@ else if (view is not null)
         view = await Get.Execute(User.Id, Id);
         if (view is null)
         {
-            Navigation.NotFound();
             return;
         }
 

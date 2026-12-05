@@ -40,4 +40,19 @@ public class OdometerPageTests
         Assert.That(response.Headers.Location!.AbsolutePath, Is.EqualTo($"/cars/{carId}"));
         Assert.That(ctx.Readings.Single().Miles, Is.EqualTo(12_000));
     }
+
+    [Test]
+    public async Task Posting_after_the_car_changed_hands_is_404()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+        var prepared = await FormPost.PrepareAsync(client, $"/cars/{carId}/odometer");
+        await OwnershipArrangement.TransferCarAsync(factory, carId, TestDatabase.UserB);
+
+        var response = await prepared.PostAsync("odometer",
+            new Dictionary<string, string> { ["Input.Miles"] = "12000", ["Input.Date"] = "2027-06-01" });
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+    }
 }

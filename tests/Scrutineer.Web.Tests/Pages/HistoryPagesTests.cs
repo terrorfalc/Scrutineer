@@ -124,4 +124,21 @@ public class HistoryPagesTests
         await ctx.SaveChangesAsync();
         return (use.Id, reading.Id, entry.Id);
     }
+
+    [Test]
+    public async Task Confirming_a_delete_after_the_car_changed_hands_is_404_and_keeps_the_use()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var (useId, _, _) = await AddOneOfEach(factory, carId);
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+        var prepared = await FormPost.PrepareAsync(client, $"/uses/{useId}/edit?delete=1");
+        await OwnershipArrangement.TransferCarAsync(factory, carId, TestDatabase.UserB);
+
+        var response = await prepared.PostAsync("delete-use", new Dictionary<string, string>());
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        await using var ctx = factory.NewContext();
+        Assert.That(await ctx.Uses.AnyAsync(u => u.Id == useId), Is.True);
+    }
 }

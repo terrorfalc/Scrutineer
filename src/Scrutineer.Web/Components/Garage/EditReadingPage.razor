@@ -49,6 +49,11 @@ else if (view is not null)
     </nav>
 }
 
+@if (view is null)
+{
+    <MissingForm FormName="@(DeleteRequested == "1" ? "delete-reading" : "edit-reading")" />
+}
+
 @code {
     private static readonly string[] Fields = ["Miles", "Date"];
 
@@ -67,7 +72,6 @@ else if (view is not null)
         view = await Get.Execute(User.Id, Id);
         if (view is null)
         {
-            Navigation.NotFound();
             return;
         }
 

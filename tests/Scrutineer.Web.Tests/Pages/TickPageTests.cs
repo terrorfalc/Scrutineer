@@ -80,4 +80,53 @@ public class TickPageTests
         });
         await ctx.SaveChangesAsync();
     }
+
+    [Test]
+    public async Task Posting_after_the_car_changed_hands_is_404()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(factory, carId, FrontPads);
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+        var prepared = await FormPost.PrepareAsync(client, $"/items/{itemId}/tick");
+        await OwnershipArrangement.TransferCarAsync(factory, carId, TestDatabase.UserB);
+
+        var response = await prepared.PostAsync("tick",
+            new Dictionary<string, string> { ["Input.Outcome"] = "Checked", ["Input.Date"] = "2027-06-01" });
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        await using var ctx = factory.NewContext();
+        Assert.That(await ctx.Entries.AnyAsync(e => e.ServiceItemId == itemId), Is.False);
+    }
+
+    [Test]
+    public async Task Ticking_on_the_evening_of_the_use_clears_the_item()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(factory, carId, FrontPads);
+        await using (var ctx = factory.NewContext())
+        {
+            ctx.Items.Single(i => i.Id == itemId).Entries.Add(new LogEntryRecord
+            {
+                Date = new DateOnly(2027, 5, 1), Outcome = LogOutcome.Checked,
+                RecordedAtUtc = new DateTime(2027, 5, 1, 9, 0, 0, DateTimeKind.Utc),
+            });
+            await ctx.SaveChangesAsync();
+        }
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        // The clock starts at midday on 1 June 2027: log the day, then tick the same date later that day.
+        await FormPost.PostAsync(client, $"/cars/{carId}/log", "log-use", new Dictionary<string, string>
+        {
+            ["Input.UseTypeId"] = "1", ["Input.Date"] = "2027-06-01", ["Input.Venue"] = "Snetterton", ["Input.Intensity"] = "Typical",
+        });
+        Assert.That(await client.GetStringAsync($"/cars/{carId}"), Does.Contain("check after"));
+        factory.Time.Advance(TimeSpan.FromHours(5));
+        var response = await FormPost.PostAsync(client, $"/items/{itemId}/tick", "tick",
+            new Dictionary<string, string> { ["Input.Outcome"] = "Checked", ["Input.Date"] = "2027-06-01" });
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
+        Assert.That(await client.GetStringAsync($"/cars/{carId}"), Does.Not.Contain("check after"));
+    }
 }

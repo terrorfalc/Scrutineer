@@ -36,6 +36,11 @@
     </nav>
 }
 
+@if (view is null)
+{
+    <MissingForm FormName="add-item" />
+}
+
 @code {
     private static readonly IReadOnlyList<ChoiceOption> kindOptions =
         [new("Service", "Service"), new("InspectAndReplace", "Inspect and replace")];
@@ -53,7 +58,6 @@
         view = await Get.Execute(User.Id, CarId);
         if (view is null)
         {
-            Navigation.NotFound();
             return;
         }
 
