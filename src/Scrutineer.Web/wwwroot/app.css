@@ -536,13 +536,9 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
     border-color: #929292;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-    color: var(--bs-secondary-color);
-    text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-    text-align: start;
-}
+/* Floating labels: Bootstrap paints the page colour behind a raised label (a dark pill on our fields) and
+   colours it from --bs-body-color-rgb, which the dark theme doesn't set. */
+.form-floating > .form-control ~ label::after { background-color: transparent !important; }
+.form-floating > label, .form-floating > .form-control ~ label { color: var(--muted) !important; }
 
 .text-danger { color: var(--overdue) !important; }
