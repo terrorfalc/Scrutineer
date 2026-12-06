@@ -8,7 +8,7 @@ push to main, then deploys the app.
 | `scrutineer-plan` | Linux App Service plan, F1 | Free (sleeps when idle; 60 CPU minutes a day) |
 | `scrutineer-<suffix>` | The web app, `https://scrutineer-<suffix>.azurewebsites.net` | Included in the plan |
 | `scrutineer-app` | Managed identity the app signs in to SQL as | Free |
-| `scrutineer-sql-<suffix>` / `scrutineer` | Azure SQL server and serverless database on the free offer | Free (one free database per subscription) |
+| `scrutineer-sql-<suffix>` / `scrutineer` | Azure SQL server and serverless database on the free offer | Free (the free offer allows a few databases per subscription) |
 
 ## First-time setup (once)
 

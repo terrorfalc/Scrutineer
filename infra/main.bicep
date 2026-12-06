@@ -65,7 +65,7 @@ resource allowAzure 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = {
   }
 }
 
-// Serverless on the free offer (one free database per subscription): pauses when idle and when the monthly
+// Serverless on the free offer (a few free databases per subscription): pauses when idle and when the monthly
 // free allowance runs out, rather than billing.
 resource database 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   parent: sqlServer

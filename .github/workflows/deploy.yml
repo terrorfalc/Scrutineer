@@ -24,9 +24,9 @@ permissions:
 
 env:
   # Not secrets: who to sign in as. Filled in from infra/bootstrap.ps1's output.
-  AZURE_CLIENT_ID: ''
-  AZURE_TENANT_ID: ''
-  AZURE_SUBSCRIPTION_ID: ''
+  AZURE_CLIENT_ID: c41ecf1d-4d30-45f2-8537-f3cc000ce179
+  AZURE_TENANT_ID: beab04a6-c08f-4b3c-929d-ac578926b52a
+  AZURE_SUBSCRIPTION_ID: 83a4a335-f70e-4093-bc9b-c0018922dff9
   RESOURCE_GROUP: rg-scrutineer
 
 jobs:
