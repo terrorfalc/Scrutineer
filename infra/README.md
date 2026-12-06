@@ -21,6 +21,9 @@ push to main, then deploys the app.
 
 ## Notes
 
+- GitHub identifies this repo to Azure by its IDs (`repo:terrorfalc@26527862/Scrutineer@1485705356:ref:refs/heads/main`),
+  not its name; the deploy identity's federated credential must match that exactly.
+
 - The first page after a quiet spell is slow: the free app and the paused database both wake up (up to a minute).
 - To look at the data yourself, make yourself the SQL server's Entra admin in the portal (the app's identity is
   the admin by default), or move to a group containing both.
