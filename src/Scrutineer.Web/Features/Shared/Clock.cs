@@ -11,6 +11,9 @@ public sealed class Clock(TimeProvider time, IOptions<ClockOptions> options, ILo
 
     public DateTime UtcNow() => time.GetUtcNow().UtcDateTime;
 
+    /// <summary>The owner's local time now, e.g. for "showing what you saw at 14:32".</summary>
+    public DateTime LocalNow() => TimeZoneInfo.ConvertTime(time.GetUtcNow(), _timeZone).DateTime;
+
     private static TimeZoneInfo Resolve(string timeZoneId, ILogger logger)
     {
         try { return TimeZoneInfo.FindSystemTimeZoneById(timeZoneId); }

@@ -48,7 +48,7 @@ public class GetChecklistTests
 
         var view = await Get(db, TestDatabase.UserA, carId);
 
-        Assert.That(view!.Lines, Has.Count.EqualTo(11));
+        Assert.That(view!.Lines, Has.Count.EqualTo(6));
         Assert.That(view.Lines.All(l => l.Status == DueStatus.NeedsStartingPoint), Is.True);
         Assert.That(view.ToDoCount, Is.Zero);
     }
@@ -65,17 +65,17 @@ public class GetChecklistTests
             Use(car, new DateOnly(2027, 3, 10));
             Use(car, new DateOnly(2027, 4, 10));
             Use(car, new DateOnly(2027, 5, 20));
-            Entry(car, "Wheel nut torque check", new DateOnly(2027, 5, 1), LogOutcome.Done);
-            Entry(car, "Battery and kill switch", new DateOnly(2027, 5, 1), LogOutcome.Done);
+            Entry(car, "Brake pads (front)", new DateOnly(2027, 5, 1), LogOutcome.Replaced);
+            Entry(car, "Gearbox oil", new DateOnly(2027, 5, 1), LogOutcome.Done);
         });
 
         var view = await Get(db, TestDatabase.UserA, carId);
 
         Assert.That(view!.Lines[0].Name, Is.EqualTo("Brake fluid"));
         Assert.That(view.Lines[0].Status, Is.EqualTo(DueStatus.Overdue));
-        Assert.That(view.Lines[1].Name, Is.EqualTo("Wheel nut torque check"));
+        Assert.That(view.Lines[1].Name, Is.EqualTo("Brake pads (front)"));
         Assert.That(view.Lines[1].Status, Is.EqualTo(DueStatus.Due));
-        Assert.That(view.Lines[^1].Name, Is.EqualTo("Battery and kill switch"));
+        Assert.That(view.Lines[^1].Name, Is.EqualTo("Gearbox oil"));
         Assert.That(view.Lines[^1].Status, Is.EqualTo(DueStatus.Ok));
         Assert.That(view.ToDoCount, Is.EqualTo(2));
     }

@@ -9,7 +9,8 @@
 
 @if (header is not null)
 {
-    <h1 class="h4">Odometer reading for @header.CarName</h1>
+    <a class="back-link" href="/cars/@CarId">@header.CarName</a>
+    <h1>Odometer reading</h1>
 
     <EditForm Model="Input" FormName="odometer" OnSubmit="Submit" method="post">
         <UnplacedErrors Errors="errors" Fields="Fields" />

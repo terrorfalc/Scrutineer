@@ -10,7 +10,7 @@
 
 @if (view is not null && DeleteRequested == "1")
 {
-    <h1 class="h4">Delete this entry?</h1>
+    <h1>Delete this entry?</h1>
     <p>Delete this entry? This can't be undone.</p>
 
     <EditForm Model="confirm" FormName="delete-entry" OnSubmit="SubmitDelete" method="post">
@@ -22,7 +22,7 @@
 }
 else if (view is not null)
 {
-    <h1 class="h4">@view.ItemName</h1>
+    <h1>@view.ItemName</h1>
 
     <EditForm Model="Input" FormName="edit-entry" OnSubmit="SubmitEdit" method="post">
         <UnplacedErrors Errors="errors" Fields="LogEntryFields.FieldKeys" />
@@ -34,7 +34,7 @@ else if (view is not null)
         </div>
     </EditForm>
 
-    <nav class="car-links" aria-label="Car">
+    <nav class="quick-links" aria-label="Car">
         <a href="/cars/@view.CarId/history">Cancel</a>
     </nav>
 }

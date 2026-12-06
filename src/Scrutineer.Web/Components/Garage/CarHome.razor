@@ -8,36 +8,17 @@
 
 @if (view is not null)
 {
-    <h1 class="h4">@Header(view)</h1>
+    var toDo = view.Lines.Where(l => l.Status >= DueStatus.Due).ToList();
+    var needStart = view.Lines.Where(l => l.Status == DueStatus.NeedsStartingPoint).ToList();
+    var fine = view.Lines.Where(l => l.Status == DueStatus.Ok).ToList();
+    var bannerStatus = BannerStatus(toDo, needStart);
 
-    <div class="big-actions">
-        <a class="btn btn-primary btn-lg" href="/cars/@CarId/log">Log a use</a>
-        <a class="btn btn-outline-primary btn-lg" href="/cars/@CarId/odometer">Odometer</a>
-    </div>
-
-    <ul class="checklist">
-        @foreach (var line in view.Lines)
-        {
-            <li class="checklist-line @StatusClass(line.Status)">
-                <a class="line-link" href="@LineHref(line)">
-                    <span class="line-name">@line.Name</span>
-                    <span class="line-headline">@line.Headline</span>
-                    @if (line.Note is not null)
-                    {
-                        <span class="d-block form-hint">@line.Note</span>
-                    }
-                </a>
-                @if (line.Status == DueStatus.NeedsStartingPoint)
-                {
-                    <a href="/cars/@CarId/setup">Set a starting point</a>
-                }
-            </li>
-        }
-    </ul>
+    <h1>@view.CarName</h1>
 
     @if (view.OtherCars.Count > 0)
     {
         <nav class="car-switcher" aria-label="Your other cars">
+            <span>Switch to</span>
             @foreach (var other in view.OtherCars)
             {
                 <a href="/cars/@other.Id">@other.Name</a>
@@ -45,10 +26,93 @@
         </nav>
     }
 
-    <nav class="car-links" aria-label="Car">
+    <div class="banner @StatusLook.Class(bannerStatus)" role="status">
+        <span class="status-icon" aria-hidden="true">@StatusLook.Icon(bannerStatus)</span>
+        <div class="banner-text">
+            <span class="banner-title">@BannerTitle(toDo.Count)</span>
+            <span class="banner-sub">@BannerSub(toDo, needStart)</span>
+        </div>
+    </div>
+
+    @if (toDo.Count > 0)
+    {
+        <ul class="cards" aria-label="To do before next use">
+            @foreach (var line in toDo)
+            {
+                <li class="@StatusLook.Class(line.Status)">
+                    <a class="card-link" href="/items/@line.ItemId/tick">
+                        <span class="status-icon" aria-hidden="true">@StatusLook.Icon(line.Status)</span>
+                        <span class="card-body-text">
+                            <span class="status-word">@StatusLook.Word(line.Status)</span>
+                            <span class="card-name">@line.Name</span>
+                            <span class="card-headline">@line.Headline</span>
+                            @if (line.Note is not null)
+                            {
+                                <span class="card-note">@line.Note</span>
+                            }
+                        </span>
+                        <span class="chevron" aria-hidden="true">›</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (needStart.Count > 0)
+    {
+        <h2>Needs a starting point</h2>
+        <ul class="cards">
+            @foreach (var line in needStart)
+            {
+                <li class="status-start">
+                    <a class="card-link" href="/cars/@CarId/setup">
+                        <span class="status-icon" aria-hidden="true">?</span>
+                        <span class="card-body-text">
+                            <span class="card-name">@line.Name</span>
+                            <span class="card-headline">Tap to say when it was last done</span>
+                        </span>
+                        <span class="chevron" aria-hidden="true">›</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (fine.Count > 0)
+    {
+        <details class="fold" open="@(toDo.Count == 0)">
+            <summary>All good <span class="fold-count">(@fine.Count)</span></summary>
+            <ul class="cards">
+                @foreach (var line in fine)
+                {
+                    <li class="status-ok">
+                        <a class="card-link" href="/items/@line.ItemId">
+                            <span class="status-icon" aria-hidden="true">✓</span>
+                            <span class="card-body-text">
+                                <span class="card-name">@line.Name</span>
+                                <span class="card-headline">@line.Headline</span>
+                                @if (line.Note is not null)
+                                {
+                                    <span class="card-note">@line.Note</span>
+                                }
+                            </span>
+                            <span class="chevron" aria-hidden="true">›</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+
+    <nav class="quick-links" aria-label="Car">
+        <a href="/cars/@CarId/odometer">Odometer</a>
         <a href="/cars/@CarId/history">History</a>
         <a href="/cars/@CarId/items/add">Add an item</a>
     </nav>
+
+    <div class="action-bar">
+        <a class="btn btn-primary" href="/cars/@CarId/log">Log a use</a>
+    </div>
 }
 
 @code {
@@ -63,19 +127,23 @@
             Navigation.NotFound();
     }
 
-    private static string Header(ChecklistView view) => view.ToDoCount == 0
-        ? $"{view.CarName} · nothing to do before next use"
-        : $"{view.CarName} · {view.ToDoCount} to do before next use";
+    private static DueStatus BannerStatus(List<ChecklistLine> toDo, List<ChecklistLine> needStart)
+        => toDo.Count > 0 ? toDo.Max(l => l.Status)
+            : needStart.Count > 0 ? DueStatus.NeedsStartingPoint
+            : DueStatus.Ok;
 
-    private static string LineHref(ChecklistLine line) => line.Status >= DueStatus.Due
-        ? $"/items/{line.ItemId}/tick"
-        : $"/items/{line.ItemId}";
+    private static string BannerTitle(int toDoCount) => toDoCount == 0
+        ? "Nothing to do before next use"
+        : $"{toDoCount} to do before next use";
 
-    private static string StatusClass(DueStatus status) => status switch
+    private static string BannerSub(List<ChecklistLine> toDo, List<ChecklistLine> needStart)
     {
-        DueStatus.Overdue => "status-overdue",
-        DueStatus.Due => "status-due",
-        DueStatus.NeedsStartingPoint => "status-start",
-        _ => "status-ok",
-    };
+        var overdue = toDo.Count(l => l.Status == DueStatus.Overdue);
+        var tap = toDo.Count == 1 ? "Tap it to tick it off." : "Tap one to tick it off.";
+        if (overdue > 0 && toDo.Count > 1) return overdue == toDo.Count ? $"All overdue. {tap}" : $"{overdue} overdue. {tap}";
+        if (overdue > 0) return $"It's overdue. {tap}";
+        if (toDo.Count > 0) return tap;
+        if (needStart.Count > 0) return $"{needStart.Count} {(needStart.Count == 1 ? "item needs" : "items need")} a starting point.";
+        return "Ready to go.";
+    }
 }

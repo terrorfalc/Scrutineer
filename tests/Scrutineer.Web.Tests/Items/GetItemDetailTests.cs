@@ -49,7 +49,46 @@ public class GetItemDetailTests
         Assert.That(view!.Name, Is.EqualTo("Brake fluid"));
         var wear = view.Limits.Single(l => l.Kind == "Wear");
         Assert.That(wear.PercentUsed, Is.EqualTo(33));
-        Assert.That(view.Limits.Single(l => l.Kind == "Time").PercentUsed, Is.Null);
+    }
+
+    [Test]
+    public async Task Shows_life_used_for_every_limit_and_marks_the_deciding_one()
+    {
+        using var db = new TestDatabase();
+        var carId = await db.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await Seed(db, carId, (new DateOnly(2027, 3, 1), LogOutcome.Done));
+
+        var view = await Get(db, TestDatabase.UserA, itemId);
+
+        var time = view!.Limits.Single(l => l.Kind == "Time");
+        Assert.That(time.PercentUsed, Is.EqualTo(25));
+        Assert.That(time.Deciding, Is.False);
+        Assert.That(view.Limits.Single(l => l.Kind == "Wear").Deciding, Is.True);
+    }
+
+    [Test]
+    public async Task Explains_how_each_limit_is_worked_out()
+    {
+        using var db = new TestDatabase();
+        var carId = await db.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await Seed(db, carId, (new DateOnly(2027, 3, 1), LogOutcome.Done));
+
+        var view = await Get(db, TestDatabase.UserA, itemId);
+
+        Assert.That(view!.Limits.Single(l => l.Kind == "Wear").Working, Is.EqualTo(new[]
+        {
+            "Counted from 1 Mar 2027 (done)",
+            "Lasts 3 track days or 10 sprints",
+            "33% used so far",
+            "One typical track day uses about 33%",
+        }));
+        Assert.That(view.Limits.Single(l => l.Kind == "Time").Working, Is.EqualTo(new[]
+        {
+            "Counted from 1 Mar 2027 (done)",
+            "Every 12 months, so due 1 Mar 2028",
+            "25% used so far",
+        }));
+        Assert.That(view.HowHard, Is.EqualTo("Light outings count 0.5×, typical 1×, heavy 1.5×"));
     }
 
     [Test]

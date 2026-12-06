@@ -24,13 +24,6 @@ public static class TrackCarTemplate
                 Wear(trackDays: 4, roadMiles: 6_000), Time(TimeUnit.Months, 12)),
             Item("Gearbox oil", ItemKind.Service,
                 Wear(trackDays: 10, roadMiles: 20_000), Time(TimeUnit.Years, 2)),
-            Item("Wheel nut torque check", ItemKind.Service, Outings(1)),
-            Item("Alignment check", ItemKind.Service,
-                Wear(trackDays: 6), Time(TimeUnit.Months, 12)),
-            Item("Harness and seat check", ItemKind.InspectAndReplace,
-                Outings(1), Time(TimeUnit.Years, 5)),
-            Item("Battery and kill switch", ItemKind.Service, Time(TimeUnit.Months, 6)),
-            Item("Fire extinguisher service", ItemKind.Service, Time(TimeUnit.Years, 2)),
         };
 
         for (var i = 0; i < items.Count; i++)

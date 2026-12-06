@@ -113,12 +113,12 @@ public class SetStartingPointsTests
         Assert.That(ctx.Entries.Count(), Is.Zero);
     }
 
-    private static async Task<int> TemplateCarWithCheckedHarness(TestDatabase db)
+    private static async Task<int> TemplateCarWithCheckedTyres(TestDatabase db)
     {
         var carId = await db.AddTemplateCarAsync(TestDatabase.UserA);
         await using var ctx = db.NewContext();
-        var harness = await ctx.Items.Include(i => i.Entries).SingleAsync(i => i.CarId == carId && i.Name == "Harness and seat check");
-        harness.Entries.Add(new LogEntryRecord
+        var tyres = await ctx.Items.Include(i => i.Entries).SingleAsync(i => i.CarId == carId && i.Name == "Tyres");
+        tyres.Entries.Add(new LogEntryRecord
         {
             Date = new DateOnly(2027, 5, 1), Outcome = LogOutcome.Checked,
             RecordedAtUtc = new DateTime(2027, 5, 1, 9, 0, 0, DateTimeKind.Utc),
@@ -127,35 +127,35 @@ public class SetStartingPointsTests
         return carId;
     }
 
-    private static async Task<ChecklistLine> HarnessLine(TestDatabase db, int carId)
+    private static async Task<ChecklistLine> TyresLine(TestDatabase db, int carId)
     {
         await using var ctx = db.NewContext();
         var clock = TestClock.On(Today);
         var view = await new GetChecklist(ctx, TestServices.EvaluateCar(clock), new DescribeChecklistItem(new DescribeLimit()))
             .Execute(TestDatabase.UserA, carId);
-        return view!.Lines.Single(l => l.Name == "Harness and seat check");
+        return view!.Lines.Single(l => l.Name == "Tyres");
     }
 
     [Test]
     public async Task An_item_with_only_a_checked_entry_still_needs_and_accepts_a_starting_point()
     {
         using var db = new TestDatabase();
-        var carId = await TemplateCarWithCheckedHarness(db);
-        Assert.That((await HarnessLine(db, carId)).Status, Is.EqualTo(DueStatus.NeedsStartingPoint));
-        var harness = ItemId(db, carId, "Harness and seat check");
+        var carId = await TemplateCarWithCheckedTyres(db);
+        Assert.That((await TyresLine(db, carId)).Status, Is.EqualTo(DueStatus.NeedsStartingPoint));
+        var tyres = ItemId(db, carId, "Tyres");
 
         using (var ctx = db.NewContext())
         {
             var setup = await new GetSetupItems(ctx, TestServices.EvaluateCar(TestClock.On(Today))).Execute(TestDatabase.UserA, carId);
-            Assert.That(setup!.Items.Select(i => i.ItemId), Does.Contain(harness));
+            Assert.That(setup!.Items.Select(i => i.ItemId), Does.Contain(tyres));
         }
 
-        var result = await Set(db, TestDatabase.UserA, carId, new StartingPoint(harness, new DateOnly(2025, 1, 1)));
+        var result = await Set(db, TestDatabase.UserA, carId, new StartingPoint(tyres, new DateOnly(2025, 1, 1)));
 
         Assert.That(result.Succeeded, Is.True);
-        Assert.That((await HarnessLine(db, carId)).Status, Is.Not.EqualTo(DueStatus.NeedsStartingPoint));
+        Assert.That((await TyresLine(db, carId)).Status, Is.Not.EqualTo(DueStatus.NeedsStartingPoint));
         using var check = db.NewContext();
-        Assert.That(check.Entries.Count(e => e.ServiceItemId == harness), Is.EqualTo(2));
+        Assert.That(check.Entries.Count(e => e.ServiceItemId == tyres), Is.EqualTo(2));
     }
 
     [Test]

@@ -27,6 +27,6 @@ public sealed class ServiceItemEvaluator(IEnumerable<ILimitEvaluator> evaluators
 
         var evaluator = evaluators.FirstOrDefault(e => e.Handles(limit))
             ?? throw new InvalidOperationException($"No evaluator handles limit type {limit.GetType().Name}.");
-        return evaluator.Evaluate(limit, baseline, usage, context);
+        return evaluator.Evaluate(limit, baseline, usage, context) with { Since = baseline };
     }
 }

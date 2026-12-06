@@ -1,5 +1,5 @@
-@* Radio group drawn as Bootstrap buttons. Plain inputs, so it works with no JavaScript. *@
-<div class="choice-buttons" role="radiogroup">
+@* Radio group drawn as segmented buttons (up to three in a row, otherwise two). Plain inputs, so it works with no JavaScript. *@
+<div class="choice-buttons" role="radiogroup" style="--cols: @(Options.Count <= 3 ? Options.Count : 2)">
     @foreach (var option in Options)
     {
         var id = $"{Name}-{option.Value}";

@@ -8,7 +8,7 @@ using Scrutineer.Web.Features.Shared;
 
 namespace Scrutineer.Web.Features.Items;
 
-public sealed record LimitLine(string Kind, string Description, bool GuideOnly, int? PercentUsed);
+public sealed record LimitLine(string Kind, DueStatus Status, string Description, bool GuideOnly, int? PercentUsed, bool Deciding, IReadOnlyList<string> Working);
 
 public sealed record EntryLine(int EntryId, DateOnly Date, LogOutcome Outcome, int? Odometer, string? Notes, string? PartUsed);
 
@@ -19,7 +19,8 @@ public sealed record ItemDetailView(
     ItemKind Kind,
     DueStatus Status,
     IReadOnlyList<LimitLine> Limits,
-    IReadOnlyList<EntryLine> Entries);
+    IReadOnlyList<EntryLine> Entries,
+    string HowHard);
 
 public sealed class GetItemDetail(ScrutineerDbContext db, EvaluateCar evaluate, DescribeLimit describe)
 {
@@ -38,9 +39,10 @@ public sealed class GetItemDetail(ScrutineerDbContext db, EvaluateCar evaluate, 
         var context = WordingContext.From(evaluation, useTypes);
         var current = evaluation.Items.Single(e => e.Item.Id == itemId);
 
+        var deciding = ChooseDecidingLimit.Execute(current.Result);
         var limits = current.Result.Limits
             .OrderBy(r => KindOrder(r.Limit))
-            .Select(r => DescribeLimitLine.Execute(r, describe.Execute(r, context)))
+            .Select(r => DescribeLimitLine.Execute(r, describe.Execute(r, context), ReferenceEquals(r, deciding), DescribeLimitWorking.Execute(r, context)))
             .ToList();
 
         var entries = current.Item.Entries
@@ -48,8 +50,10 @@ public sealed class GetItemDetail(ScrutineerDbContext db, EvaluateCar evaluate, 
             .Select(e => new EntryLine(e.Id, e.Date, e.Outcome, e.Odometer, e.Notes, e.PartUsed))
             .ToList();
 
-        return new ItemDetailView(itemId, car.Id, current.Item.Name, current.Item.Kind, current.Result.Status, limits, entries);
+        return new ItemDetailView(itemId, car.Id, current.Item.Name, current.Item.Kind, current.Result.Status, limits, entries,
+            DescribeHowHard.Execute(evaluation.Context.Intensity));
     }
+
 
     private static int KindOrder(Limit limit) => limit switch { WearLimit => 0, OutingsLimit => 1, _ => 2 };
 }

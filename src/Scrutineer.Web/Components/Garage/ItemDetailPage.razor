@@ -8,59 +8,104 @@
 
 @if (view is not null)
 {
-    <h1 class="h4">@view.Name</h1>
-    <p>@StatusText(view.Status)</p>
+    var deciding = view.Limits.FirstOrDefault(l => l.Deciding);
 
-    <ul class="limit-lines">
-        @foreach (var limit in view.Limits)
-        {
-            <li>
-                @limit.Description
-                @if (limit.GuideOnly)
-                {
-                    <span> (estimate)</span>
-                }
-                @if (limit.PercentUsed is { } percent)
-                {
-                    <span> · @percent% used</span>
-                }
-            </li>
-        }
-    </ul>
+    <a class="back-link" href="/cars/@view.CarId">Checklist</a>
+    <p class="page-kicker">@(view.Kind == ItemKind.Service ? "Service item" : "Inspect and replace")</p>
+    <h1>@view.Name</h1>
 
-    <div class="big-actions">
-        <a class="btn btn-primary btn-lg" href="/items/@ItemId/tick">Tick</a>
-        <a class="btn btn-outline-primary btn-lg" href="/items/@ItemId/edit">Edit how long it lasts</a>
-        <a class="btn btn-outline-danger btn-lg" href="/items/@ItemId/remove">Remove</a>
+    <div class="banner @StatusLook.Class(view.Status)" role="status">
+        <span class="status-icon" aria-hidden="true">@StatusLook.Icon(view.Status)</span>
+        <div class="banner-text">
+            <span class="banner-title">@StatusLook.Word(view.Status)</span>
+            @if (deciding is not null)
+            {
+                <span class="banner-sub">@deciding.Description</span>
+            }
+        </div>
     </div>
 
-    <h2 class="h5">Log</h2>
-    <ul class="checklist">
-        @foreach (var entry in view.Entries)
-        {
-            <li class="checklist-line">
-                <a class="line-link" href="/entries/@entry.EntryId/edit">
-                    <span class="line-name">@entry.Date.ToString("d MMM yyyy") · @OutcomeText(entry.Outcome)</span>
-                    @if (entry.Odometer is { } odometer)
+    @if (view.Limits.Count > 0)
+    {
+        <h2>How long it lasts</h2>
+        <div class="panel">
+            @foreach (var limit in view.Limits)
+            {
+                <div class="limit @StatusLook.Class(limit.GuideOnly ? DueStatus.Ok : limit.Status)">
+                    <div class="limit-head">
+                        <span class="limit-kind">
+                            @limit.Kind
+                            @if (limit.Deciding && view.Limits.Count > 1)
+                            {
+                                <span class="deciding-tag">Deciding</span>
+                            }
+                        </span>
+                        <span class="limit-desc">@limit.Description@(limit.GuideOnly ? " (estimate)" : "")</span>
+                    </div>
+                    @if (limit.PercentUsed is { } percent)
                     {
-                        <span class="d-block form-hint">@odometer.ToString("N0") miles</span>
+                        <div class="life-bar @(limit.GuideOnly ? "guide" : "")" role="img" aria-label="@percent% of its life used">
+                            <span style="width: @Math.Clamp(percent, 0, 100)%"></span>
+                        </div>
                     }
-                    @if (entry.PartUsed is not null)
-                    {
-                        <span class="d-block form-hint">@entry.PartUsed</span>
-                    }
-                    @if (entry.Notes is not null)
-                    {
-                        <span class="d-block form-hint">@entry.Notes</span>
-                    }
-                </a>
-            </li>
-        }
-    </ul>
+                </div>
+            }
+        </div>
 
-    <nav class="car-links" aria-label="Car">
-        <a href="/cars/@view.CarId">Back to the checklist</a>
+        <details class="fold">
+            <summary>How this is worked out</summary>
+            <div class="panel">
+                @foreach (var limit in view.Limits)
+                {
+                    <div class="limit">
+                        <div class="limit-kind">@limit.Kind</div>
+                        <ul class="working">
+                            @foreach (var line in limit.Working)
+                            {
+                                <li>@line</li>
+                            }
+                        </ul>
+                    </div>
+                }
+                <p class="form-hint mb-0 mt-2">@view.HowHard. The headline follows the limit closest to running out.</p>
+            </div>
+        </details>
+    }
+
+    <h2>Log</h2>
+    @if (view.Entries.Count == 0)
+    {
+        <p class="form-hint">Nothing logged yet.</p>
+    }
+    else
+    {
+        <ul class="rows">
+            @foreach (var entry in view.Entries)
+            {
+                <li>
+                    <a class="row-link" href="/entries/@entry.EntryId/edit">
+                        <span class="row-text">
+                            <span>@entry.Date.ToString("d MMM yyyy") · @OutcomeText(entry.Outcome)</span>
+                            @if (Details(entry) is { Length: > 0 } details)
+                            {
+                                <span class="row-sub">@details</span>
+                            }
+                        </span>
+                        <span class="chevron" aria-hidden="true">›</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+
+    <nav class="quick-links" aria-label="Item">
+        <a href="/items/@ItemId/edit">Edit how long it lasts</a>
+        <a href="/items/@ItemId/remove">Remove</a>
     </nav>
+
+    <div class="action-bar">
+        <a class="btn btn-primary" href="/items/@ItemId/tick">Tick it off</a>
+    </div>
 }
 
 @code {
@@ -75,13 +120,13 @@
             Navigation.NotFound();
     }
 
-    private static string StatusText(DueStatus status) => status switch
-    {
-        DueStatus.Overdue => "Overdue",
-        DueStatus.Due => "Due",
-        DueStatus.NeedsStartingPoint => "Needs a starting point",
-        _ => "OK",
-    };
+    private static string Details(EntryLine entry)
+        => string.Join(" · ", new[]
+        {
+            entry.Odometer is { } odometer ? $"{odometer:N0} miles" : null,
+            entry.PartUsed,
+            entry.Notes,
+        }.Where(s => !string.IsNullOrWhiteSpace(s)));
 
     private static string OutcomeText(LogOutcome outcome) => outcome switch
     {

@@ -45,4 +45,11 @@ public class TimeLimitEvaluatorTests
         Assert.That(_sut.Handles(new TimeLimit(TimeUnit.Days, 1)), Is.True);
         Assert.That(_sut.Handles(new OutingsLimit(1)), Is.False);
     }
+
+    [Test]
+    public void Life_used_is_the_share_of_the_interval_gone()
+    {
+        var result = _sut.Evaluate(new TimeLimit(TimeUnit.Days, 100), On(2027, 1, 1), NoUse, TestData.Context(TestData.D(2027, 1, 26)));
+        Assert.That(result.LifeUsed, Is.EqualTo(0.25m));
+    }
 }

@@ -65,4 +65,14 @@ public class ServiceItemEvaluatorTests
         var item = new ServiceItem(ItemKind.Service, new Limit[] { new TimeLimit(TimeUnit.Months, 1) }, new[] { new LogEntry(TestData.D(2027, 1, 1), LogOutcome.Done) });
         Assert.Throws<InvalidOperationException>(() => sut.Evaluate(item, TrackDays(), Ctx));
     }
+
+    [Test]
+    public void Each_limit_reports_the_starting_point_it_counts_from()
+    {
+        var item = new ServiceItem(ItemKind.Service,
+            new Limit[] { new TimeLimit(TimeUnit.Months, 12) },
+            new[] { new LogEntry(TestData.D(2027, 1, 1), LogOutcome.Done) });
+        var result = _sut.Evaluate(item, TrackDays(), Ctx);
+        Assert.That(result.Limits[0].Since, Is.EqualTo(new LogEntry(TestData.D(2027, 1, 1), LogOutcome.Done)));
+    }
 }

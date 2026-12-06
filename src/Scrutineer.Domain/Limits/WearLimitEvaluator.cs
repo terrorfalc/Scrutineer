@@ -27,6 +27,6 @@ public sealed class WearLimitEvaluator(WearShareCalculator wearShare, RoadMilesC
             : DueStatus.Ok;
 
         decimal? typicalLeft = share.TypicalOutingShare is > 0 ? Math.Round((1m - share.Used) / share.TypicalOutingShare.Value, ComparisonDecimals) : null;
-        return new LimitResult(limit, status, share.Used, typicalLeft);
+        return new LimitResult(limit, status, share.Used, typicalLeft, LifeUsed: share.Used, TypicalOutingShare: share.TypicalOutingShare);
     }
 }

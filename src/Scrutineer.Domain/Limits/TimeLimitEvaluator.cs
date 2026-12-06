@@ -24,6 +24,8 @@ public sealed class TimeLimitEvaluator : ILimitEvaluator
             : dueDate <= context.Today.AddDays(context.DueSoonDays) ? DueStatus.Due
             : DueStatus.Ok;
 
-        return new LimitResult(limit, status, DueDate: dueDate);
+        var interval = dueDate.DayNumber - baseline.Date.DayNumber;
+        var elapsed = context.Today.DayNumber - baseline.Date.DayNumber;
+        return new LimitResult(limit, status, DueDate: dueDate, LifeUsed: interval > 0 ? (decimal)elapsed / interval : 1m);
     }
 }

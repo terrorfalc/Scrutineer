@@ -9,7 +9,9 @@
 
 @if (view is not null)
 {
-    <h1 class="h4">@view.ItemName</h1>
+    <a class="back-link" href="/items/@ItemId">@view.ItemName details</a>
+    <p class="page-kicker">Tick off</p>
+    <h1>@view.ItemName</h1>
 
     <EditForm Model="Input" FormName="tick" OnSubmit="Submit" method="post">
         <UnplacedErrors Errors="errors" Fields="LogEntryFields.FieldKeys" />
@@ -20,9 +22,6 @@
         </div>
     </EditForm>
 
-    <nav class="car-links" aria-label="Item">
-        <a href="/items/@ItemId">Details</a>
-    </nav>
 }
 
 @if (loaded && view is null)

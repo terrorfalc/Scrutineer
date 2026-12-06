@@ -8,24 +8,24 @@
 
 @if (view is not null)
 {
-    <h1 class="h4">History of @view.CarName</h1>
+    <a class="back-link" href="/cars/@CarId">@view.CarName</a>
+    <h1>History</h1>
 
     @foreach (var day in view.Rows.GroupBy(r => r.Date))
     {
-        <h2 class="h6 mt-3">@day.Key.ToString("d MMM yyyy")</h2>
-        <ul class="checklist">
+        <h2>@day.Key.ToString("d MMM yyyy")</h2>
+        <ul class="rows">
             @foreach (var row in day)
             {
-                <li class="checklist-line">
-                    <a class="line-link" href="@EditHref(row)">@row.Summary</a>
+                <li>
+                    <a class="row-link" href="@EditHref(row)">
+                        <span class="row-text">@row.Summary</span>
+                        <span class="chevron" aria-hidden="true">›</span>
+                    </a>
                 </li>
             }
         </ul>
     }
-
-    <nav class="car-links" aria-label="Car">
-        <a href="/cars/@CarId">Back to the checklist</a>
-    </nav>
 }
 
 @code {

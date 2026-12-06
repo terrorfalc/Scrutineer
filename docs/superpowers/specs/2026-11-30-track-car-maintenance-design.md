@@ -41,7 +41,7 @@ The loop the whole product serves:
 
 **Non-goals for now (deliberately later)**
 - Monetisation of any kind: no payments, no free/premium split, no paywall checks. (Owner decision, 30 Nov.)
-- Offline use. The owner logs at home after the event; an online web app is fine.
+- Logging while offline. The owner logs at home after the event. *(Revised 5 Dec 2026: pages already viewed can be read offline, see 6.1; saving still needs signal.)*
 - App store listings (Google Play via a wrapper is possible later; the App Store needs more work).
 - An optional "next outing" date so the checklist can warn early enough to order parts. Worth adding soon after the first version.
 - Recording pad depth or tyre tread measurements and predicting from them.
@@ -191,13 +191,10 @@ Track-car template items (from the vision doc), with their kind:
 | Tyres | Inspect and replace | Outings 1 · Wear guide only · Years (age) |
 | Engine oil and filter | Service | Wear (track days, road miles) · Months |
 | Gearbox oil | Service | Wear (track days, road miles) · Years |
-| Wheel nut torque check | Service | Outings 1 |
-| Alignment check | Service | Wear (track days) · Months |
-| Harness and seat check | Inspect and replace | Outings 1 · Years (harness age) |
-| Battery and kill switch | Service | Months |
-| Fire extinguisher service | Service | Years |
 
-Harness and seat check is Inspect and replace so that the per-outing *Checked* doesn't reset the harness age limit; only *Replaced* does.
+The owner cut the template to these core consumables (5 Dec 2026). Checks such as wheel nut torque, alignment, harness and seat, battery and kill switch, and fire extinguisher are not in the template; owners add any they want with "Add an item".
+
+Tyres are Inspect and replace so that the per-outing *Checked* doesn't reset the tyre age limit; only *Replaced* does.
 
 **The values are to be drafted by the builder and reviewed by the owner before release.** They are starting points the owner edits per car; the app says so on the setup screen. Placeholder use-type and intensity figures (owner to confirm):
 
@@ -227,9 +224,8 @@ Before next use                            How hard  [Light] [Typical] [Heavy]
  ! Brake fluid   overdue                   Odometer   (optional)
  ✓ Front pads    check after Snetterton    [ Save ]
                  (roughly 2 track days left)
- ✓ Wheel nuts    torque check
  · Engine oil    ~1 track day left
- · Harness       due in 4 months
+ · Gearbox oil   due in 4 months
 ```
 
 - **Home** (one car at a time; a switcher if the user has more than one): due items first (Overdue, then Due, including inspections), then items needing a starting point, then the rest with what's left. Two primary actions: Log a use, Odometer.
@@ -251,12 +247,25 @@ Before next use                            How hard  [Light] [Typical] [Heavy]
 - **History:** a car's uses, odometer readings and log entries in date order; each can be edited or deleted.
 - **Account:** register, sign in, reset password (ASP.NET Identity pages).
 
-The app has a web manifest and icons so it can be saved to the home screen. No service worker/offline.
+The app has a web manifest and icons so it can be saved to the home screen.
+
+### 6.1 Look and feel, and reading offline *(owner decision, 5 Dec 2026)*
+
+Keep it very simple for the owner at a glance, with progressive disclosure so anyone who wants the detail can drill down. Three layers:
+
+1. **Glance (car page):** a coloured banner (red overdue, amber due, green nothing to do) with the count of things to do before next use; each to-do item is a card that goes straight to ticking it; items needing a starting point follow; everything that's fine is folded into "All good (N)". *Log a use* is one big button pinned to the bottom of the screen; Odometer, History and Add an item are smaller links.
+2. **Item page:** a plain-English status, then a bar per limit showing how much of its life is used, with the same wording as the checklist.
+3. **How this is worked out** (folded by default on the item page): for each limit, what it's counted from (the starting point), its life in owners' terms, how much is used, what one typical outing uses, and which limit decides the headline; plus the how-hard multipliers.
+
+- **Headline:** the deciding limit is the worst-status non-guide limit; among equals, the one with the most of its life used (closest to running out); then the first.
+- **Status is never colour alone:** each status has an icon and a word as well. Dark mode follows the phone's setting.
+- **Styling:** Bootstrap stays underneath (the Identity account pages use it) and is re-themed, with a small set of the app's own components (banner, item cards, life bars, pinned action bar).
+- **Home-screen app:** manifest and icons, and a small service worker. Pages are fetched from the network first; each page viewed is kept on the phone, so without signal the last copy shows with a note "Offline, showing what you saw at HH:MM". Forms can't save offline. Account pages are never kept, and signing out clears what's kept.
 
 ## 7. Technical design (Approach A)
 
 - **Solution:** `src/Scrutineer.Web` (ASP.NET Core, .NET 10, Blazor static SSR with enhanced navigation and forms, Identity, EF Core), `src/Scrutineer.Domain` (pure C#: wear share, limit strategies, status; no EF or ASP.NET references), `tests/Scrutineer.Domain.Tests` (NUnit).
-- **Rendering:** static server rendering by default. Interactivity only where a page can't work without it; prefer a few lines of JS over an interactive render mode.
+- **Rendering:** static server rendering by default. Interactivity only where a page can't work without it; prefer a few lines of JS over an interactive render mode. Folding uses the browser's own `<details>`; the only scripts are the service worker and the offline note.
 - **Use cases** as single-public-method handler classes in the web project (e.g. `LogUse`, `RecordOdometer`, `TickServiceItem`, `AddCar`, `GetChecklist`), each loading what it needs, calling the domain, and saving.
 - **Database:** SQL Server via EF Core: Azure SQL in production (the serverless free offer, which auto-pauses when idle; EF's retry-on-failure covers the wake-up), LocalDB in development. One DbContext including Identity. Migrations in the repo. *(Changed from Postgres on 5 Dec 2026: the owner is hosting on Azure.)*
 - **Ownership:** every query and command filters by the signed-in user's id via the car. Another user's id behaves exactly like not found (404). One place resolves the current user.
@@ -290,7 +299,6 @@ The app has a web manifest and icons so it can be saved to the home screen. No s
 
 ## 10. Left to the builder
 
-- CSS approach/component library (must suit static rendering and big tap targets).
 - Blob storage and email providers; exact host and CI system.
 - Draft template values (owner reviews them, section 5.6).
 - Test database approach for handler tests.

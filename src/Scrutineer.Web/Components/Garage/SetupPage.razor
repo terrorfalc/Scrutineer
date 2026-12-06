@@ -9,7 +9,7 @@
 
 @if (view is not null)
 {
-    <h1 class="h4">When were these last done on @view.CarName?</h1>
+    <h1>When were these last done on @view.CarName?</h1>
     <p class="form-hint">Leave blank if you're not sure.</p>
 
     <EditForm Model="Input" FormName="setup" OnSubmit="Submit" method="post">
@@ -31,7 +31,7 @@
             </div>
         }
 
-        <div class="form-actions d-flex flex-wrap gap-2">
+        <div class="form-actions">
             <button type="submit" class="btn btn-primary">Save</button>
             <a class="btn btn-outline-secondary" href="/cars/@CarId">Skip</a>
         </div>

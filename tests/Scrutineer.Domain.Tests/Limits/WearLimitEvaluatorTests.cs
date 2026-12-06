@@ -108,4 +108,11 @@ public class WearLimitEvaluatorTests
         var usage = new CarUsage(new[] { new Use(TestData.D(2027, 4, 1), UseTypeIds.TrackDay, Intensity.Typical, 1) }, Array.Empty<OdometerReading>());
         Assert.That(_sut.Evaluate(ThreeTrackDays, baseline, usage, Ctx).WearUsed, Is.EqualTo(0m));
     }
+
+    [Test]
+    public void Life_used_is_the_wear_used()
+    {
+        var result = _sut.Evaluate(ThreeTrackDays, Baseline, Days(1), Ctx);
+        Assert.That(result.LifeUsed, Is.EqualTo(result.WearUsed));
+    }
 }

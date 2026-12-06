@@ -19,7 +19,7 @@ public class AddCarPageTests
         var car = await ctx.Cars.Include(c => c.Items).SingleAsync();
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(response.Headers.Location!.AbsolutePath, Is.EqualTo($"/cars/{car.Id}/setup"));
-        Assert.That(car.Items, Has.Count.EqualTo(11));
+        Assert.That(car.Items, Has.Count.EqualTo(6));
     }
 
     [Test]

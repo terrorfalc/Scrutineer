@@ -48,4 +48,11 @@ public class OutingsLimitEvaluatorTests
         Assert.That(result.Status, Is.EqualTo(DueStatus.Ok));
         Assert.That(result.OutingsLeft, Is.EqualTo(1));
     }
+
+    [Test]
+    public void Life_used_is_outings_counted_over_the_limit()
+    {
+        var result = _sut.Evaluate(new OutingsLimit(4), Baseline, Uses((4, 1, UseTypeIds.TrackDay)), Ctx);
+        Assert.That(result.LifeUsed, Is.EqualTo(0.25m));
+    }
 }

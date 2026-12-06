@@ -9,7 +9,7 @@
 
 @if (view is not null)
 {
-    <h1 class="h4">Add an item</h1>
+    <h1>Add an item</h1>
 
     <EditForm Model="Input" FormName="add-item" OnSubmit="Submit" method="post">
         <UnplacedErrors Errors="errors" Fields="fields" />
@@ -31,7 +31,7 @@
         </div>
     </EditForm>
 
-    <nav class="car-links" aria-label="Car">
+    <nav class="quick-links" aria-label="Car">
         <a href="/cars/@CarId">Cancel</a>
     </nav>
 }

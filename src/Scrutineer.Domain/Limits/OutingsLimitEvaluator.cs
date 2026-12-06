@@ -19,6 +19,6 @@ public sealed class OutingsLimitEvaluator : ILimitEvaluator
             : count >= outings.Count ? DueStatus.Due
             : DueStatus.Ok;
 
-        return new LimitResult(limit, status, OutingsLeft: Math.Max(0, outings.Count - count));
+        return new LimitResult(limit, status, OutingsLeft: Math.Max(0, outings.Count - count), LifeUsed: (decimal)count / outings.Count);
     }
 }

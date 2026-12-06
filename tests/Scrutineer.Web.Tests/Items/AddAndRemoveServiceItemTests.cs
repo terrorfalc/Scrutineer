@@ -42,7 +42,7 @@ public class AddAndRemoveServiceItemTests
         var item = await ctx.Items.Include(i => i.Limits).SingleAsync(i => i.Id == result.Value);
         Assert.That(item.Name, Is.EqualTo("Clutch"));
         Assert.That(item.CarId, Is.EqualTo(carId));
-        Assert.That(item.SortOrder, Is.EqualTo(11));
+        Assert.That(item.SortOrder, Is.EqualTo(6));
         Assert.That(item.Limits, Has.Count.EqualTo(1));
     }
 
@@ -89,6 +89,6 @@ public class AddAndRemoveServiceItemTests
         Assert.That(add.Found, Is.False);
         Assert.That(remove.Found, Is.False);
         await using var check = db.NewContext();
-        Assert.That(await check.Items.CountAsync(i => i.CarId == carId), Is.EqualTo(11));
+        Assert.That(await check.Items.CountAsync(i => i.CarId == carId), Is.EqualTo(6));
     }
 }

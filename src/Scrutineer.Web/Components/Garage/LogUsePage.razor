@@ -9,7 +9,8 @@
 
 @if (defaults is not null)
 {
-    <h1 class="h4">Log a use of @defaults.CarName</h1>
+    <a class="back-link" href="/cars/@CarId">@defaults.CarName</a>
+    <h1>Log a use</h1>
 
     <EditForm Model="Input" FormName="log-use" OnSubmit="Submit" method="post">
         <UnplacedErrors Errors="errors" Fields="Fields" />
@@ -40,16 +41,19 @@
             <ChoiceButtons Name="Input.Intensity" Options="intensityOptions" Selected="@Input.Intensity.ToString()" />
             <FieldError Errors="errors" Field="Intensity" />
         </div>
-        <div class="mb-3">
-            <label class="form-label" for="use-odometer">Odometer (optional)</label>
-            <input class="form-control" type="number" inputmode="numeric" id="use-odometer" name="Input.Odometer" value="@Input.Odometer" />
-            <FieldError Errors="errors" Field="Odometer" />
-        </div>
-        <div class="mb-3">
-            <label class="form-label" for="use-notes">Notes (optional)</label>
-            <textarea class="form-control" id="use-notes" name="Input.Notes" rows="3">@Input.Notes</textarea>
-            <FieldError Errors="errors" Field="Notes" />
-        </div>
+        <details class="fold" open="@ShowExtras">
+            <summary>More details <span class="fold-count">odometer, notes</span></summary>
+            <div class="mb-3">
+                <label class="form-label" for="use-odometer">Odometer (optional)</label>
+                <input class="form-control" type="number" inputmode="numeric" id="use-odometer" name="Input.Odometer" value="@Input.Odometer" />
+                <FieldError Errors="errors" Field="Odometer" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="use-notes">Notes (optional)</label>
+                <textarea class="form-control" id="use-notes" name="Input.Notes" rows="3">@Input.Notes</textarea>
+                <FieldError Errors="errors" Field="Notes" />
+            </div>
+        </details>
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Save</button>
@@ -74,6 +78,10 @@
     private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
 
     [Parameter] public int CarId { get; set; }
+
+    // Folded unless something is already in them or one of them has an error.
+    private bool ShowExtras => Input.Odometer is not null || !string.IsNullOrWhiteSpace(Input.Notes)
+        || errors.ContainsKey("Odometer") || errors.ContainsKey("Notes");
 
     [SupplyParameterFromForm] private LogUseInput Input { get; set; } = default!;
 

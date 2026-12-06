@@ -1,16 +1,12 @@
-@using System.Text.RegularExpressions
 @inherits LayoutComponentBase
-@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Shared
+@inject Clock Clock
 
 <header class="topbar">
-    <a class="topbar-brand" href="/">Scrutineer</a>
+    <a class="topbar-brand" href="/"><span class="brand-mark" aria-hidden="true">✓</span>Scrutineer</a>
     <AuthorizeView>
         <Authorized>
             <nav class="topbar-links" aria-label="Main">
-                @if (CurrentCarId is { } carId)
-                {
-                    <a href="/cars/@carId/history">History</a>
-                }
                 <a href="/Account/Manage">Account</a>
                 <form action="/Account/Logout" method="post">
                     <AntiforgeryToken />
@@ -23,17 +19,7 @@
 </header>
 
 <main class="content">
+    @* The service worker switches data-from to "cache" when it serves a saved copy with no signal. *@
+    <p class="offline-note" role="status" data-from="network">Offline: showing what you saw at @Clock.LocalNow().ToString("HH:mm"). Saving needs signal.</p>
     @Body
 </main>
-
-@code {
-    // The top bar's History link follows the car whose page is open; pages outside a car have none.
-    private int? CurrentCarId
-    {
-        get
-        {
-            var match = Regex.Match(Navigation.ToBaseRelativePath(Navigation.Uri), @"^cars/(\d+)(?:/|\?|#|$)");
-            return match.Success ? int.Parse(match.Groups[1].Value) : null;
-        }
-    }
-}

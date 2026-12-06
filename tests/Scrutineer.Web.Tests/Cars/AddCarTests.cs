@@ -32,7 +32,7 @@ public class AddCarTests
     }
 
     [Test]
-    public async Task Adds_the_eleven_template_items_in_order()
+    public async Task Adds_the_six_template_items_in_order()
     {
         using var db = new TestDatabase();
         var items = LoadItems(db, await Add(db));
@@ -40,21 +40,20 @@ public class AddCarTests
         Assert.That(items.Select(i => i.Name), Is.EqualTo(new[]
         {
             "Brake fluid", "Brake pads (front)", "Brake pads (rear)", "Tyres", "Engine oil and filter",
-            "Gearbox oil", "Wheel nut torque check", "Alignment check", "Harness and seat check",
-            "Battery and kill switch", "Fire extinguisher service",
+            "Gearbox oil",
         }));
-        Assert.That(items.Select(i => i.SortOrder), Is.EqualTo(Enumerable.Range(0, 11)));
+        Assert.That(items.Select(i => i.SortOrder), Is.EqualTo(Enumerable.Range(0, 6)));
     }
 
     [Test]
-    public async Task Harness_tyres_and_pads_are_inspect_and_replace()
+    public async Task Tyres_and_pads_are_inspect_and_replace()
     {
         using var db = new TestDatabase();
         var items = LoadItems(db, await Add(db));
 
         var inspect = items.Where(i => i.Kind == ItemKind.InspectAndReplace).Select(i => i.Name);
-        Assert.That(inspect, Is.EquivalentTo(new[] { "Brake pads (front)", "Brake pads (rear)", "Tyres", "Harness and seat check" }));
-        Assert.That(items.Count(i => i.Kind == ItemKind.Service), Is.EqualTo(7));
+        Assert.That(inspect, Is.EquivalentTo(new[] { "Brake pads (front)", "Brake pads (rear)", "Tyres" }));
+        Assert.That(items.Count(i => i.Kind == ItemKind.Service), Is.EqualTo(3));
     }
 
     [Test]

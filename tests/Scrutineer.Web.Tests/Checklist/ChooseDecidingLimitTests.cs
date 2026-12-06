@@ -32,4 +32,13 @@ public class ChooseDecidingLimitTests
         Assert.That(ChooseDecidingLimit.Execute(Result(guide, plain)), Is.SameAs(plain));
         Assert.That(ChooseDecidingLimit.Execute(Result(guide)), Is.SameAs(guide));
     }
+
+    [Test]
+    public void Among_equal_statuses_the_limit_closest_to_running_out_wins()
+    {
+        var time = new LimitResult(Months, DueStatus.Ok, LifeUsed: 0.4m);
+        var wear = new LimitResult(new WearLimit(new Dictionary<int, decimal> { [1] = 4 }), DueStatus.Ok, WearUsed: 0.75m, LifeUsed: 0.75m);
+
+        Assert.That(ChooseDecidingLimit.Execute(Result(time, wear)), Is.SameAs(wear));
+    }
 }
