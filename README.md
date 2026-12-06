@@ -24,7 +24,7 @@ dotnet test Scrutineer.slnx
 
 ## Registration
 
-Registration is closed by default. To create the owner's account, set `Scrutineer:Registration:Open` to `true` (it already is in `appsettings.Development.json`), register, then set it back to `false`. In Azure, run the Deploy workflow by hand with "Open registration" ticked, register, then deploy again.
+`Scrutineer:Registration:Open` switches registration on. The app's own default is closed, but it is open in `appsettings.Development.json` and in Azure (`openRegistration` in `infra/main.bicep`). Set that to `false` and push to close it.
 
 ## Where things are
 

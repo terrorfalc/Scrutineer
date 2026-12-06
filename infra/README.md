@@ -16,8 +16,8 @@ push to main, then deploys the app.
    `scrutineer-github-deploy` identity GitHub signs in as (Contributor on that resource group only), and prints
    three IDs.
 2. Put the three IDs in the `env` block of `.github/workflows/deploy.yml` (they are not secrets) and push to main.
-3. Create the owner's account: on GitHub, Actions → Deploy → Run workflow with "Open registration" ticked;
-   register on the site; then run Deploy again without it (any later push to main also closes it).
+3. Register on the site. Registration is open in Azure (`openRegistration` in `main.bicep`); set it to
+   `false` and push to close it.
 
 ## Notes
 

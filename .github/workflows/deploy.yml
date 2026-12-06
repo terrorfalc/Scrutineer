@@ -1,19 +1,13 @@
 # Test, then deploy main to Azure: apply infra/main.bicep, then publish the web app. The app brings the
 # database schema up to date itself when it starts (Scrutineer__Database__MigrateOnStartup).
 #
-# Runs on every push to main, or by hand from the Actions tab. Running it by hand with "Open registration"
-# ticked lets the owner create their account; the next deploy closes registration again.
+# Runs on every push to main, or by hand from the Actions tab.
 name: Deploy
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-    inputs:
-      open_registration:
-        description: Open registration (only while creating the owner's account)
-        type: boolean
-        default: false
 
 concurrency:
   group: deploy
@@ -69,7 +63,7 @@ jobs:
           name=$(az deployment group create \
             --resource-group "$RESOURCE_GROUP" \
             --template-file infra/main.bicep \
-            --parameters openRegistration=${{ inputs.open_registration == true }} \
+\
             --query properties.outputs.webAppName.value --output tsv)
           echo "webAppName=$name" >> "$GITHUB_OUTPUT"
       - uses: azure/webapps-deploy@v3

@@ -11,8 +11,8 @@ param appLocation string = 'ukwest'
 @description('Short name used to build resource names.')
 param name string = 'scrutineer'
 
-@description('Lets new people register. Off except while the owner creates their account.')
-param openRegistration bool = false
+@description('Lets new people register.')
+param openRegistration bool = true
 
 @description('App Service tier. F1 is free: it sleeps when idle and has a daily CPU allowance; B1 stays awake.')
 @allowed([ 'F1', 'B1' ])
