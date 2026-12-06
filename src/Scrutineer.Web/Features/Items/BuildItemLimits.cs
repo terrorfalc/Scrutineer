@@ -66,8 +66,10 @@ public sealed class BuildItemLimits
             limits.Add(new TimeLimitRecord { Unit = form.TimeUnit, Amount = time });
 
         var limitFieldInvalid = errors.Keys.Any(k => k != "Name");
-        if (!limitFieldInvalid && limits.All(l => l.GuideOnly))
+        if (!limitFieldInvalid && limits.Count == 0)
             errors[""] = "Say how long this item lasts: outings, road miles or time.";
+        else if (!limitFieldInvalid && limits.All(l => l.GuideOnly))
+            errors[""] = "A rough guide alone never makes the item due. Add a number of outings or a time as well, or untick \"a rough guide only\".";
 
         return new ItemLimitsResult(limits, errors);
     }

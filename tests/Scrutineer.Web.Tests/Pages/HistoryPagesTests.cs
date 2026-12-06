@@ -141,4 +141,32 @@ public class HistoryPagesTests
         await using var ctx = factory.NewContext();
         Assert.That(await ctx.Uses.AnyAsync(u => u.Id == useId), Is.True);
     }
+
+    [Test]
+    public async Task A_days_checks_fold_into_one_row_and_a_single_check_stays_as_it_is()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        await using (var ctx = factory.NewContext())
+        {
+            var items = await ctx.Items.Include(i => i.Entries).Where(i => i.CarId == carId).ToListAsync();
+            void Check(string name, int day) => items.Single(i => i.Name == name).Entries.Add(new LogEntryRecord
+            {
+                Date = new DateOnly(2027, 5, day), Outcome = LogOutcome.Checked, RecordedAtUtc = new DateTime(2027, 5, day, 19, 0, 0, DateTimeKind.Utc),
+            });
+            Check("Brake pads (front)", 20);
+            Check("Brake pads (rear)", 20);
+            Check("Tyres", 20);
+            Check("Tyres", 10);
+            await ctx.SaveChangesAsync();
+        }
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/cars/{carId}/history"));
+
+        Assert.That(html, Does.Contain("Checked, fine (3)"));
+        Assert.That(html, Does.Contain("Brake pads (front), Brake pads (rear), Tyres").Or.Contain("Tyres, Brake pads"));
+        Assert.That(html.Split("<details class=\"row-group\"").Length - 1, Is.EqualTo(1), "the lone check on 10 May is not folded");
+        Assert.That(html, Does.Contain("Tyres: checked, fine"));
+    }
 }

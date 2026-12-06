@@ -14,9 +14,34 @@
     @foreach (var day in view.Rows.GroupBy(r => r.Date))
     {
         <h2>@day.Key.ToString("d MMM yyyy")</h2>
+        var checks = day.Where(r => r.CheckedItem is not null).ToList();
+        var grouped = checks.Count > 1;
         <ul class="rows">
             @foreach (var row in day)
             {
+                @if (grouped && row.CheckedItem is not null)
+                {
+                    @if (row == checks[0])
+                    {
+                        <li>
+                            <details class="row-group">
+                                <summary class="row-link">
+                                    <span class="row-text">
+                                        <span>Checked, fine (@checks.Count)</span>
+                                        <span class="row-sub">@string.Join(", ", checks.Select(c => c.CheckedItem))</span>
+                                    </span>
+                                </summary>
+                                <ul class="rows nested">
+                                    @foreach (var check in checks)
+                                    {
+                                        <li><a class="row-link" href="@EditHref(check)"><span class="row-text">@check.Summary</span><span class="chevron" aria-hidden="true">›</span></a></li>
+                                    }
+                                </ul>
+                            </details>
+                        </li>
+                    }
+                    continue;
+                }
                 <li>
                     <a class="row-link" href="@EditHref(row)">
                         <span class="row-text">@row.Summary</span>

@@ -128,4 +128,13 @@ public class AddCarTests
         using var check = db.NewContext();
         Assert.That(check.Cars.Count(), Is.Zero);
     }
+
+    [Test]
+    public async Task Template_items_are_stamped_with_the_day_they_were_added()
+    {
+        using var db = new TestDatabase();
+        var items = LoadItems(db, await Add(db));
+        Assert.That(items.Select(i => i.AddedOn).Distinct(), Is.EqualTo(new DateOnly?[] { Today }));
+        Assert.That(items.All(i => i.AddedAtUtc is not null), Is.True);
+    }
 }

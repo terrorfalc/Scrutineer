@@ -26,13 +26,16 @@ public sealed class DescribeLimit
 
     private static string DescribeWear(WearLimit wear, LimitResult result, WordingContext context)
     {
-        if (result.Status == DueStatus.Overdue && !wear.GuideOnly)
-            return "overdue";
+        if (RecognisePastGuideLife.Execute(result))
+            return "past its usual life, check closely";
+
+        if (result.Status == DueStatus.Overdue)
+            return DescribeWearOver(wear, result, context);
 
         var estimate = wear.GuideOnly ? "roughly" : "about";
 
         if (result.TypicalOutingsLeft is { } left)
-            return OutingsLeft(estimate, left, context.Names[context.TypicalUseTypeId]);
+            return wear.GuideOnly && left < 1 ? "nearly at its usual life" : OutingsLeft(estimate, left, context.Names[context.TypicalUseTypeId]);
 
         var used = result.WearUsed ?? 0m;
         if (wear.RoadMilesLife is { } roadLife)
@@ -48,6 +51,27 @@ public sealed class DescribeLimit
             : "";
     }
 
+    // How far past its life a (counted) wear limit is, in the same terms as what's left.
+    private static string DescribeWearOver(WearLimit wear, LimitResult result, WordingContext context)
+    {
+        var over = (result.WearUsed ?? 1m) - 1m;
+        if (result.TypicalOutingsLeft is { } left)
+            return OutingsOver(-left, context.Names[context.TypicalUseTypeId]);
+        if (wear.RoadMilesLife is { } roadLife)
+            return $"about {Math.Floor(over * roadLife).ToString("N0", Culture)} road miles over";
+
+        var listed = wear.LifeByUseType.OrderBy(p => p.Key).FirstOrDefault(p => context.Names.ContainsKey(p.Key));
+        return listed.Value > 0 ? OutingsOver(over * listed.Value, context.Names[listed.Key]) : "overdue";
+    }
+
+    private static string OutingsOver(decimal over, UseTypeNames names)
+    {
+        var whole = (int)Math.Floor(over);
+        return whole < 1
+            ? $"just past its life (under 1 {names.Singular} over)"
+            : $"about {whole} {(whole == 1 ? names.Singular : names.Plural)} over";
+    }
+
     private static string OutingsLeft(string estimate, decimal left, UseTypeNames names)
     {
         var whole = (int)Math.Max(0, Math.Floor(left));
@@ -58,10 +82,14 @@ public sealed class DescribeLimit
 
     private static string DescribeOutings(OutingsLimit limit, LimitResult result, WordingContext context)
     {
-        if (result.Status == DueStatus.Overdue) return "overdue";
+        var names = SingleTypeNames(limit, context);
+        if (result.Status == DueStatus.Overdue)
+        {
+            var over = (int)Math.Round((result.LifeUsed ?? 0m) * limit.Count) - limit.Count;
+            return over < 1 ? "overdue" : $"{over} {(over == 1 ? names?.Singular ?? "outing" : names?.Plural ?? "outings")} over";
+        }
         if (result.Status == DueStatus.Due) return "do before next use";
 
-        var names = SingleTypeNames(limit, context);
         if (limit.Count == 1)
             return $"after every {names?.Singular ?? "outing"}";
 
@@ -77,7 +105,7 @@ public sealed class DescribeLimit
     {
         if (result.DueDate is not { } due) return "";
         if (result.Status == DueStatus.Overdue)
-            return $"overdue since {due.ToString("d MMM yyyy", Culture)}";
+            return $"was due {due.ToString("d MMM yyyy", Culture)}";
 
         var days = due.DayNumber - context.Today.DayNumber;
         if (days <= 0) return "due today";

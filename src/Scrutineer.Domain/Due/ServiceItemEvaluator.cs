@@ -22,11 +22,14 @@ public sealed class ServiceItemEvaluator(IEnumerable<ILimitEvaluator> evaluators
     private LimitResult EvaluateLimit(ServiceItem item, Limit limit, CarUsage usage, DueContext context)
     {
         var baseline = baselines.Select(item.Kind, limit, item.Entries);
+        var sinceAdded = false;
+        if (baseline is null && limit is OutingsLimit && item.Added is not null)
+            (baseline, sinceAdded) = (item.Added, true);
         if (baseline is null)
             return new LimitResult(limit, DueStatus.NeedsStartingPoint);
 
         var evaluator = evaluators.FirstOrDefault(e => e.Handles(limit))
             ?? throw new InvalidOperationException($"No evaluator handles limit type {limit.GetType().Name}.");
-        return evaluator.Evaluate(limit, baseline, usage, context) with { Since = baseline };
+        return evaluator.Evaluate(limit, baseline, usage, context) with { Since = baseline, SinceAdded = sinceAdded };
     }
 }

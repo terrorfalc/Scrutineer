@@ -49,4 +49,13 @@ public class DomainConversionTests
 
         Assert.That(entry.Sequence, Is.EqualTo(recorded.Ticks));
     }
+
+    [Test]
+    public void Item_added_date_becomes_its_added_marker()
+    {
+        var added = new DateTime(2027, 6, 1, 9, 0, 0, DateTimeKind.Utc);
+        var item = new ServiceItemRecord { AddedOn = new DateOnly(2027, 6, 1), AddedAtUtc = added }.ToDomain();
+        Assert.That(item.Added, Is.EqualTo(new Scrutineer.Domain.Items.LogEntry(new DateOnly(2027, 6, 1), Scrutineer.Domain.Items.LogOutcome.Checked, Sequence: added.Ticks)));
+        Assert.That(new ServiceItemRecord().ToDomain().Added, Is.Null);
+    }
 }

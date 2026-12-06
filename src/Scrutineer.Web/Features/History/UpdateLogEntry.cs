@@ -27,7 +27,7 @@ public sealed class UpdateLogEntry(ScrutineerDbContext db, Clock clock, CheckOdo
         var errors = new Dictionary<string, string>(fields.Errors);
         if (command.Odometer is { } miles && !errors.ContainsKey("Odometer"))
         {
-            var message = await checkOdometer.Execute(found.CarId, command.Date, miles, ct: ct);
+            var message = await checkOdometer.Execute(found.CarId, command.Date, miles, ignoreEntryId: found.Entry.Id, ct: ct);
             if (message is not null)
                 errors["Odometer"] = message;
         }

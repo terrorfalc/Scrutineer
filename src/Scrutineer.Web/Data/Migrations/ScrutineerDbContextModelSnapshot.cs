@@ -390,6 +390,12 @@ namespace Scrutineer.Web.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("AddedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly?>("AddedOn")
+                        .HasColumnType("date");
+
                     b.Property<int>("CarId")
                         .HasColumnType("int");
 

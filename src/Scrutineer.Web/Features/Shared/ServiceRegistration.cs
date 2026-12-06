@@ -38,6 +38,9 @@ public static class ServiceRegistration
 
         services.AddScoped<AddCar>();
         services.AddScoped<ListCars>();
+        services.AddScoped<GetCarDetails>();
+        services.AddScoped<UpdateCar>();
+        services.AddScoped<RemoveCar>();
         services.AddScoped<GetSetupItems>();
         services.AddScoped<SetStartingPoints>();
 
@@ -50,6 +53,7 @@ public static class ServiceRegistration
         services.AddScoped<GetChecklist>();
         services.AddScoped<GetTickForm>();
         services.AddScoped<TickServiceItem>();
+        services.AddScoped<TickRoutineChecks>();
 
         services.AddScoped<GetItemDetail>();
         services.AddScoped<GetItemForm>();

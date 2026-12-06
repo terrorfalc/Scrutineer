@@ -36,7 +36,7 @@ public sealed class LogUse(ScrutineerDbContext db, Clock clock, CheckOdometerRea
             CarId = command.CarId,
             UseTypeId = command.UseTypeId,
             Date = command.Date,
-            Venue = fields.Venue,
+            Venue = await db.MatchVenueSpelling(userId, fields.Venue, ct: ct),
             Intensity = command.Intensity,
             Notes = fields.Notes,
             RecordedAtUtc = clock.UtcNow(),

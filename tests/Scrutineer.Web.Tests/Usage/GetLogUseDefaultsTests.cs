@@ -85,4 +85,17 @@ public class GetLogUseDefaultsTests
 
         Assert.That(await Get(db, TestDatabase.UserA, carId), Is.Null);
     }
+
+    [Test]
+    public async Task Recent_venues_ignore_case_and_keep_the_latest_spelling()
+    {
+        using var db = new TestDatabase();
+        var carId = AddCar(db, TestDatabase.UserA,
+            Use(UseTypeIds.TrackDay, new DateOnly(2027, 6, 1), "Curborough"),
+            Use(UseTypeIds.TrackDay, new DateOnly(2027, 4, 1), "curborough"));
+
+        var defaults = await Get(db, TestDatabase.UserA, carId);
+
+        Assert.That(defaults!.RecentVenues, Is.EqualTo(new[] { "Curborough" }));
+    }
 }

@@ -205,6 +205,13 @@ main h2, .section-title {
 
 .form-actions .btn { width: 100%; min-height: 56px; font-size: 1.1rem; }
 
+.date-shortcut {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 550;
+}
+
 /* Radio groups drawn as segmented buttons. */
 .choice-buttons {
     display: grid;
@@ -335,6 +342,14 @@ main h2, .section-title {
 .row-link:hover { background: var(--surface-2); }
 .row-text { flex: 1; min-width: 0; display: grid; gap: .1rem; }
 .row-sub { color: var(--muted); font-size: .875rem; }
+
+/* A day's "checked, fine" entries, folded into one row. */
+details.row-group > summary { list-style: none; cursor: pointer; }
+details.row-group > summary::-webkit-details-marker { display: none; }
+details.row-group > summary::after { content: "›"; color: var(--muted); font-size: 1.4rem; line-height: 1; transition: transform .15s ease; }
+details.row-group[open] > summary::after { transform: rotate(90deg); }
+.rows.nested { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--surface-2); }
+.rows.nested .row-link { padding-left: 2rem; font-size: .95rem; }
 
 /* ---------- Folds (progressive disclosure, no JavaScript) ---------- */
 
@@ -495,13 +510,25 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
     margin: -.5rem 0 1rem;
 }
 
+.car-switcher span { color: var(--muted); font-size: .9rem; align-self: center; }
+
 .car-switcher a {
-    font-size: .9rem;
-    color: var(--muted);
-    min-height: 40px;
     display: inline-flex;
     align-items: center;
+    min-height: var(--tap);
+    padding: .35rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 550;
+    text-decoration: none;
 }
+
+.car-switcher a:hover { border-color: var(--muted); }
+
+/* "All checks fine" sits under the to-do cards. */
+.tick-checks { margin: -.25rem 0 1.25rem; }
 
 /* ---------- Offline note ---------- */
 

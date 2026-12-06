@@ -1,12 +1,14 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Scrutineer.Domain.Items;
 using Scrutineer.Web.Data;
 
 namespace Scrutineer.Web.Features.History;
 
 public enum HistoryKind { Use, Odometer, Maintenance }
 
-public sealed record HistoryRow(HistoryKind Kind, int Id, DateOnly Date, string Summary);
+/// <param name="CheckedItem">For a "checked, fine" entry, the item's name, so a day's checks can be shown together.</param>
+public sealed record HistoryRow(HistoryKind Kind, int Id, DateOnly Date, string Summary, string? CheckedItem = null);
 
 public sealed record CarHistoryView(int CarId, string CarName, IReadOnlyList<HistoryRow> Rows);
 
@@ -37,7 +39,8 @@ public sealed class GetCarHistory(ScrutineerDbContext db)
             new HistoryRow(HistoryKind.Use, u.Id, u.Date, DescribeHistoryRow.Execute(useTypeNames[u.UseTypeId], u.Venue, u.Intensity)),
             0, u.RecordedAtUtc)));
         all.AddRange(entries.Select(x => new Sortable(
-            new HistoryRow(HistoryKind.Maintenance, x.Entry.Id, x.Entry.Date, DescribeHistoryRow.Execute(x.ItemName, x.Entry.Outcome)),
+            new HistoryRow(HistoryKind.Maintenance, x.Entry.Id, x.Entry.Date, DescribeHistoryRow.Execute(x.ItemName, x.Entry.Outcome),
+                x.Entry.Outcome == LogOutcome.Checked ? x.ItemName : null),
             0, x.Entry.RecordedAtUtc)));
         all.AddRange(readings.Select(r => new Sortable(
             new HistoryRow(HistoryKind.Odometer, r.Id, r.Date, string.Create(Culture, $"Odometer {r.Miles:N0}")),

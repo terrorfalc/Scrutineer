@@ -153,7 +153,7 @@ An item has one or more limits; the first one reached wins.
 
 - Each kind is its own strategy (as in MaintainMyAuto), so a new kind (e.g. engine hours) is a contained addition.
 - A limit can be marked **guide only**: it is calculated and shown but never makes the item Due or Overdue.
-- Which log entries reset a limit: for **Service** items, any entry resets every limit. For **Inspect and replace** items, *Checked* resets the inspection (Outings) limit only, and *Replaced* resets all of them.
+- Which log entries reset a limit: for **Service** items, any entry resets every limit. For **Inspect and replace** items, *Checked* resets the inspection (Outings) limit only, and *Replaced* resets all of them. A *Done* entry left from when the item was a Service item counts like *Replaced*, so changing an item's kind keeps its history. *(Revised 6 Dec 2026.)*
 
 **Pads and tyres** are Inspect-and-replace items: an Outings limit of 1 (inspect after every outing) that drives the checklist, plus a guide-only Wear limit that shows a rough "about 2 track days left" to help plan ordering parts.
 
@@ -166,7 +166,9 @@ Per limit (guide-only limits excluded), then the item takes the worst:
 | **Overdue** | remaining < 0 | outings since > N | due date before today |
 | **Due** (do before next use) | remaining < share of one typical outing | outings since ≥ N | due date within 14 days (configurable) |
 | **OK** | otherwise | otherwise | otherwise |
-| **Needs a starting point** | no log entry that resets this limit yet | same | same |
+| **Needs a starting point** | no log entry that resets this limit yet | none, and the item has no date it was added | same as wear |
+
+An Outings limit with no resetting entry counts outings since the item was added, so a new check (wheel nut torque) or pads never given a "last replaced" date still come due after the next outing. Wear and time limits can't be guessed from that date, so they still need a starting point; setup lists any item with a limit (a guide included) that has nothing to count from. Items added before this was recorded count from when it was introduced. *(Revised 6 Dec 2026.)*
 
 "One typical outing" = the car's most-logged use type over the last 12 months (default Track day) at Typical intensity. This is what makes the checklist mean "before next use": an item is due if one more normal outing would take it past its limit.
 
@@ -174,7 +176,8 @@ Overall order: Overdue > Due > Needs a starting point > OK.
 
 ### 5.5 Display in owners' language
 
-- Wear remaining is shown as outings: "about 2 track days left" = remaining ÷ share of one typical outing, rounded down; "less than 1" below 1. Guide-only wear is labelled as an estimate, e.g. "roughly 2 track days left — check".
+- Wear remaining is shown as outings: "about 2 track days left" = remaining ÷ share of one typical outing, rounded down; "less than 1" below 1. Guide-only wear is labelled as an estimate, e.g. "roughly 2 track days left"; below 1 it reads "nearly at its usual life", and once used up "past its usual life, check closely". Such an item stays OK (a guide never makes it due) but is shown under "Worth a close look" on the car page rather than folded into "All good". *(Revised 6 Dec 2026.)*
+- Overdue says how far over, in the same terms: "about 2 track days over", "about 1,500 road miles over", "2 sprints over", "was due 3 May 2027". *(Revised 6 Dec 2026.)*
 - Inspect-and-replace items on the checklist read "Check after Snetterton" (the latest outing), not "due".
 - Time limits show the date or "in 4 months". Outings limits show "after every outing" / "3 more sprints".
 - The percentage used is available on the item's detail page; no factors are shown anywhere.
@@ -231,7 +234,9 @@ Before next use                            How hard  [Light] [Typical] [Heavy]
 - **Home** (one car at a time; a switcher if the user has more than one): due items first (Overdue, then Due, including inspections), then items needing a starting point, then the rest with what's left. Two primary actions: Log a use, Odometer.
 - **Log a use:** type buttons (last-used type preselected), date defaults to today, venue with recent suggestions, how hard (Typical preselected), optional odometer. One Save.
 - **Odometer:** one number field (and date, default today). Rejects a reading lower than an earlier one, with a clear message.
-- **Tick an item:** for Service items, one Done button. For Inspect-and-replace items, two buttons: **Checked, fine** and **Replaced**. Then date (default today); optional odometer, notes, photo (phone camera), part used. Saving creates a log entry, which resets the right limits (5.3).
+- **Tick an item:** date (default today, with a one-tap shortcut to the last outing's date); optional odometer, notes, photo (phone camera), part used. Then, for Service items, one **Done** button; for Inspect-and-replace items, two: **Checked, fine** and **Replaced**. The button saves: it creates a log entry, which resets the right limits (5.3).
+- **All checks fine:** when to-do items are routine checks (made due only by an outings count), the car page offers one button that ticks them all off as fine today. *(Added 6 Dec 2026.)*
+- **Cars:** the car page links to adding another car and to editing this one (name, registration, make, model, year), from where it can be removed with all its history after a confirmation. "/" opens the car last looked at on this device. *(Added 6 Dec 2026.)*
 - **Add a car:** registration lookup (DVSA) or manual entry → apply "Track car" template, which fills every item's limits with sensible defaults → for each item, "when was this last done?" (date, or "not sure", which leaves it needing a starting point). Setup asks nothing about how long items last; the defaults stand unless the owner changes them.
 - **Edit how long an item lasts** (from the item's detail page, any time): the defaults are shown in owners' terms and the owner overwrites what they want:
 
@@ -244,7 +249,7 @@ Before next use                            How hard  [Light] [Typical] [Heavy]
 
 - **Item detail:** its limits (same owners'-terms form), history of log entries, percentage used.
 - **Add or remove an item** on a car (e.g. "clutch"): name, kind, and the same "how long does it last?" form. No separate schedule editor beyond this. *(Designer's call.)*
-- **History:** a car's uses, odometer readings and log entries in date order; each can be edited or deleted.
+- **History:** a car's uses, odometer readings and log entries in date order; each can be edited or deleted. A day's "checked, fine" entries fold into one row that opens to show each. *(Revised 6 Dec 2026.)*
 - **Account:** register, sign in, reset password (ASP.NET Identity pages).
 
 The app has a web manifest and icons so it can be saved to the home screen.

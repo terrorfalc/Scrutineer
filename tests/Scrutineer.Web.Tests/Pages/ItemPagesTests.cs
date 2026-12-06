@@ -215,7 +215,7 @@ public class ItemPagesTests
         Assert.That((await client.GetAsync($"/cars/{carId}")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
     }
 
-    [TestCase(0, "its 0 log entries?")]
+    [TestCase(0, "Remove Brake fluid? This")]
     [TestCase(1, "its 1 log entry?")]
     [TestCase(2, "its 2 log entries?")]
     public async Task Remove_confirmation_counts_log_entries_in_the_right_plural(int entries, string expected)

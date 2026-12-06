@@ -41,16 +41,24 @@ public class DescribeLimitTests
         => Assert.That(WearText(DueStatus.Ok, 2m, guide: true), Is.EqualTo("roughly 2 track days left"));
 
     [Test]
-    public void Wear_guide_only_below_one_has_no_roughly_prefix()
-        => Assert.That(WearText(DueStatus.Due, 0.4m, guide: true), Is.EqualTo("less than 1 track day left"));
+    public void Wear_guide_only_below_one_is_nearly_at_its_life()
+        => Assert.That(WearText(DueStatus.Due, 0.4m, guide: true), Is.EqualTo("nearly at its usual life"));
 
     [Test]
-    public void Wear_guide_only_overdue_reads_less_than_one_not_overdue()
-        => Assert.That(WearText(DueStatus.Overdue, -0.5m, guide: true), Is.EqualTo("less than 1 track day left"));
+    public void Wear_guide_only_past_its_life_says_check_closely()
+        => Assert.That(WearText(DueStatus.Overdue, -0.5m, guide: true, used: 1.12m), Is.EqualTo("past its usual life, check closely"));
 
     [Test]
-    public void Wear_not_guide_only_overdue_reads_overdue()
-        => Assert.That(WearText(DueStatus.Overdue, -0.5m), Is.EqualTo("overdue"));
+    public void Wear_overdue_says_how_far_over()
+        => Assert.That(WearText(DueStatus.Overdue, -2.5m, used: 1.8m), Is.EqualTo("about 2 track days over"));
+
+    [Test]
+    public void Wear_just_overdue_says_under_one_over()
+        => Assert.That(WearText(DueStatus.Overdue, -0.5m, used: 1.1m), Is.EqualTo("just past its life (under 1 track day over)"));
+
+    [Test]
+    public void Wear_overdue_by_road_miles()
+        => Assert.That(WearText(DueStatus.Overdue, null, used: 1.25m, roadMiles: 6000), Is.EqualTo("about 1,500 road miles over"));
 
     [Test]
     public void Wear_uses_the_typical_use_types_names()
@@ -65,8 +73,8 @@ public class DescribeLimitTests
         => Assert.That(WearText(DueStatus.Ok, null, guide: true, used: 0.6m, roadMiles: 6000), Is.EqualTo("roughly 2,400 road miles left"));
 
     [Test]
-    public void Wear_road_miles_never_go_below_zero()
-        => Assert.That(WearText(DueStatus.Due, null, guide: true, used: 1.2m, roadMiles: 6000), Is.EqualTo("roughly 0 road miles left"));
+    public void Wear_road_miles_guide_past_its_life_says_check_closely()
+        => Assert.That(WearText(DueStatus.Overdue, null, guide: true, used: 1.2m, roadMiles: 6000), Is.EqualTo("past its usual life, check closely"));
 
     [Test]
     public void Wear_without_a_typical_share_or_road_life_counts_outings_of_a_type_it_lists()
@@ -94,8 +102,13 @@ public class DescribeLimitTests
         => Describe.Execute(new LimitResult(limit, status, OutingsLeft: left), ContextFor());
 
     [Test]
-    public void Outings_overdue_reads_overdue()
+    public void Outings_overdue_without_a_count_reads_overdue()
         => Assert.That(OutingsText(new OutingsLimit(1), DueStatus.Overdue, 0), Is.EqualTo("overdue"));
+
+    [Test]
+    public void Outings_overdue_says_how_many_over()
+        => Assert.That(Describe.Execute(new LimitResult(new OutingsLimit(3, new HashSet<int> { UseTypeIds.Sprint }), DueStatus.Overdue, OutingsLeft: 0, LifeUsed: 5m / 3m), ContextFor()),
+            Is.EqualTo("2 sprints over"));
 
     [Test]
     public void Outings_due_reads_do_before_next_use()
@@ -131,7 +144,7 @@ public class DescribeLimitTests
 
     [Test]
     public void Time_overdue_gives_the_date()
-        => Assert.That(TimeText(DueStatus.Overdue, new DateOnly(2027, 5, 3)), Is.EqualTo("overdue since 3 May 2027"));
+        => Assert.That(TimeText(DueStatus.Overdue, new DateOnly(2027, 5, 3)), Is.EqualTo("was due 3 May 2027"));
 
     [Test]
     public void Time_due_today()

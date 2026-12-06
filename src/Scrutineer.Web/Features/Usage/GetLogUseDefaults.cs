@@ -52,7 +52,7 @@ public sealed class GetLogUseDefaults(ScrutineerDbContext db, Clock clock)
             carName,
             useTypes,
             lastUseTypeId ?? UseTypeIds.TrackDay,
-            venues.Distinct().Take(MaxRecentVenues).ToList(),
+            venues.DistinctBy(v => v.ToUpperInvariant()).Take(MaxRecentVenues).ToList(),
             clock.Today());
     }
 }

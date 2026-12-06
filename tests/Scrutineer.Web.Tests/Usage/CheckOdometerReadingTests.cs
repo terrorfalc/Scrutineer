@@ -48,4 +48,44 @@ public class CheckOdometerReadingTests
 
         Assert.That(message, Is.Null);
     }
+
+    [Test]
+    public async Task A_reading_is_checked_against_mileages_logged_with_work()
+    {
+        var (db, carId, _) = Seed();
+        using var _ = db;
+        int entryId;
+        using (var seed = db.NewContext())
+        {
+            var item = new ServiceItemRecord { CarId = carId, Name = "Oil" };
+            var entry = new LogEntryRecord { Date = new DateOnly(2027, 5, 10), Outcome = Scrutineer.Domain.Items.LogOutcome.Done, Odometer = 12_900 };
+            item.Entries.Add(entry);
+            seed.Items.Add(item);
+            seed.SaveChanges();
+            entryId = entry.Id;
+        }
+        using var ctx = db.NewContext();
+        var sut = new CheckOdometerReading(ctx);
+
+        Assert.That(await sut.Execute(carId, new DateOnly(2027, 6, 1), 12_600), Is.EqualTo("That's lower than the 12,900 miles recorded on 10 May 2027."));
+        Assert.That(await sut.Execute(carId, new DateOnly(2027, 5, 5), 13_000), Is.EqualTo("That's higher than the 12,900 miles recorded on 10 May 2027."));
+        Assert.That(await sut.Execute(carId, new DateOnly(2027, 5, 10), 12_500, ignoreEntryId: entryId), Is.Null, "correcting the entry ignores its old mileage");
+    }
+
+    [Test]
+    public async Task Another_cars_logged_mileage_does_not_count()
+    {
+        var (db, carId, _) = Seed();
+        using var _ = db;
+        using (var seed = db.NewContext())
+        {
+            var other = new CarRecord { OwnerId = TestDatabase.UserA, Name = "Caterham" };
+            other.Items.Add(new ServiceItemRecord { Name = "Oil", Entries = [new LogEntryRecord { Date = new DateOnly(2027, 5, 10), Odometer = 90_000 }] });
+            seed.Cars.Add(other);
+            seed.SaveChanges();
+        }
+        using var ctx = db.NewContext();
+
+        Assert.That(await new CheckOdometerReading(ctx).Execute(carId, new DateOnly(2027, 6, 1), 12_600), Is.Null);
+    }
 }

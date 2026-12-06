@@ -14,11 +14,26 @@
     <h1>@view.ItemName</h1>
 
     <EditForm Model="Input" FormName="tick" OnSubmit="Submit" method="post">
-        <UnplacedErrors Errors="errors" Fields="LogEntryFields.FieldKeys" />
-        <LogEntryFields Input="Input" Kind="view.Kind" Errors="errors" />
+        <UnplacedErrors Errors="errors" Fields="PlacedFields" />
+        <LogEntryFields Input="Input" Kind="view.Kind" Errors="errors" ShowOutcome="false">
+            <DateHint>
+                @if (view.LastOuting is { } last && last != Input.Date)
+                {
+                    <a class="date-shortcut" href="/items/@ItemId/tick?date=@last.ToString("yyyy-MM-dd")">Use the last outing's date, @last.ToString("d MMM yyyy", Culture)</a>
+                }
+            </DateHint>
+        </LogEntryFields>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Save</button>
+            @if (view.Kind == ItemKind.Service)
+            {
+                <button type="submit" name="Input.Outcome" value="Done" class="btn btn-primary">Done</button>
+            }
+            else
+            {
+                <button type="submit" name="Input.Outcome" value="Checked" class="btn btn-primary">Checked, fine</button>
+                <button type="submit" name="Input.Outcome" value="Replaced" class="btn btn-outline-primary">Replaced</button>
+            }
         </div>
     </EditForm>
 
@@ -38,6 +53,12 @@
 
     [SupplyParameterFromForm] private LogEntryInput Input { get; set; } = default!;
 
+    /// <summary>Prefills the date, e.g. from the "last outing" shortcut. Ignored if it isn't a date or is in the future.</summary>
+    [SupplyParameterFromQuery(Name = "date")] private string? DateQuery { get; set; }
+
+    private static readonly System.Globalization.CultureInfo Culture = System.Globalization.CultureInfo.GetCultureInfo("en-GB");
+    private static readonly string[] PlacedFields = ["Date", "Odometer", "PartUsed", "Notes"];
+
     protected override async Task OnInitializedAsync()
     {
         view = await Get.Execute(User.Id, ItemId);
@@ -50,7 +71,7 @@
         Input ??= new LogEntryInput
         {
             Outcome = view.Kind == ItemKind.Service ? LogOutcome.Done : null,
-            Date = view.Today,
+            Date = DateOnly.TryParseExact(DateQuery, "yyyy-MM-dd", out var asked) && asked <= view.Today ? asked : view.Today,
         };
     }
 

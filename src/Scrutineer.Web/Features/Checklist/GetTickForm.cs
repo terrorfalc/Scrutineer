@@ -5,7 +5,8 @@ using Scrutineer.Web.Features.Shared;
 
 namespace Scrutineer.Web.Features.Checklist;
 
-public sealed record TickFormView(int ItemId, int CarId, string ItemName, ItemKind Kind, DateOnly Today);
+/// <param name="LastOuting">The date of the car's latest logged use, offered as a shortcut when ticking off afterwards.</param>
+public sealed record TickFormView(int ItemId, int CarId, string ItemName, ItemKind Kind, DateOnly Today, DateOnly? LastOuting = null);
 
 public sealed class GetTickForm(ScrutineerDbContext db, Clock clock)
 {
@@ -17,6 +18,12 @@ public sealed class GetTickForm(ScrutineerDbContext db, Clock clock)
             .Select(i => new { i.Id, i.CarId, i.Name, i.Kind })
             .FirstOrDefaultAsync(ct);
 
-        return item is null ? null : new TickFormView(item.Id, item.CarId, item.Name, item.Kind, clock.Today());
+        if (item is null)
+            return null;
+
+        var today = clock.Today();
+        var lastOuting = await db.Uses.Where(u => u.CarId == item.CarId && u.Date <= today)
+            .MaxAsync(u => (DateOnly?)u.Date, ct);
+        return new TickFormView(item.Id, item.CarId, item.Name, item.Kind, today, lastOuting);
     }
 }

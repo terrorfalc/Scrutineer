@@ -20,7 +20,7 @@ public sealed class UpdateOdometerReading(ScrutineerDbContext db, Clock clock, C
         if (command.Date > clock.Today())
             return new CommandResult<int>(true, new Dictionary<string, string> { ["Date"] = "That date is in the future." }, 0);
 
-        var message = await check.Execute(reading.CarId, command.Date, command.Miles, reading.Id, ct);
+        var message = await check.Execute(reading.CarId, command.Date, command.Miles, ignoreReadingId: reading.Id, ct: ct);
         if (message is not null)
             return new CommandResult<int>(true, new Dictionary<string, string> { ["Miles"] = message }, 0);
 

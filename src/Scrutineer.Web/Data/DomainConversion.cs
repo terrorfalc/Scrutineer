@@ -30,5 +30,6 @@ public static class DomainConversion
     };
 
     public static ServiceItem ToDomain(this ServiceItemRecord item)
-        => new(item.Kind, item.Limits.Select(l => l.ToDomain()).ToList(), item.Entries.Select(e => e.ToDomain()).ToList());
+        => new(item.Kind, item.Limits.Select(l => l.ToDomain()).ToList(), item.Entries.Select(e => e.ToDomain()).ToList(),
+            item.AddedOn is { } addedOn ? new LogEntry(addedOn, LogOutcome.Checked, Sequence: item.AddedAtUtc?.Ticks) : null);
 }

@@ -77,7 +77,7 @@ public class BuildItemLimitsTests
         form.WearLife[1] = 4;
         form.WearGuideOnly = true;
 
-        Assert.That(Build(form).Errors[""], Is.EqualTo("Say how long this item lasts: outings, road miles or time."));
+        Assert.That(Build(form).Errors[""], Does.StartWith("A rough guide alone never makes the item due."));
     }
 
     [Test]

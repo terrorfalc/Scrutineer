@@ -24,6 +24,8 @@ public sealed class AddCar(ScrutineerDbContext db, Clock clock)
             Year = command.Year,
             Items = TrackCarTemplate.CreateItems(),
         };
+        foreach (var item in car.Items)
+            (item.AddedOn, item.AddedAtUtc) = (clock.Today(), clock.UtcNow());
 
         db.Cars.Add(car);
         await db.SaveChangesAsync(ct);

@@ -23,7 +23,7 @@ public sealed class SetStartingPoints(ScrutineerDbContext db, Clock clock, Evalu
 
         var useTypes = await db.UseTypes.VisibleTo(userId).ToListAsync(ct);
         var needing = evaluate.Execute(car, useTypes).Items
-            .Where(e => e.Result.Status == DueStatus.NeedsStartingPoint)
+            .Where(e => e.Result.MissingStartingPoint)
             .Select(e => e.Item.Id)
             .ToHashSet();
 

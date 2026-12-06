@@ -1,8 +1,10 @@
 @page "/cars/{CarId:int}"
 @inject ICurrentUser User
 @inject GetChecklist Get
+@inject TickRoutineChecks TickChecks
 @inject NavigationManager Navigation
 @using Scrutineer.Web.Features.Checklist
+@using Scrutineer.Web.Features.Cars
 
 <PageTitle>@(view?.CarName ?? "Car")</PageTitle>
 
@@ -10,21 +12,23 @@
 {
     var toDo = view.Lines.Where(l => l.Status >= DueStatus.Due).ToList();
     var needStart = view.Lines.Where(l => l.Status == DueStatus.NeedsStartingPoint).ToList();
-    var fine = view.Lines.Where(l => l.Status == DueStatus.Ok).ToList();
+    var worn = view.Lines.Where(l => l.Status == DueStatus.Ok && l.PastGuideLife).ToList();
+    var fine = view.Lines.Where(l => l.Status == DueStatus.Ok && !l.PastGuideLife).ToList();
     var bannerStatus = BannerStatus(toDo, needStart);
 
     <h1>@view.CarName</h1>
 
-    @if (view.OtherCars.Count > 0)
-    {
-        <nav class="car-switcher" aria-label="Your other cars">
+    <nav class="car-switcher" aria-label="Your cars">
+        @if (view.OtherCars.Count > 0)
+        {
             <span>Switch to</span>
             @foreach (var other in view.OtherCars)
             {
                 <a href="/cars/@other.Id">@other.Name</a>
             }
-        </nav>
-    }
+        }
+        <a href="/cars/add">+ Add a car</a>
+    </nav>
 
     <div class="banner @StatusLook.Class(bannerStatus)" role="status">
         <span class="status-icon" aria-hidden="true">@StatusLook.Icon(bannerStatus)</span>
@@ -50,6 +54,39 @@
                             {
                                 <span class="card-note">@line.Note</span>
                             }
+                        </span>
+                        <span class="chevron" aria-hidden="true">›</span>
+                    </a>
+                </li>
+            }
+        </ul>
+
+        var checks = toDo.Where(l => l.IsRoutineCheck).ToList();
+        @if (checks.Count > 0)
+        {
+            <form method="post" @formname="tick-checks" @onsubmit="TickAll" class="tick-checks">
+                <AntiforgeryToken />
+                @for (var i = 0; i < checks.Count; i++)
+                {
+                    <input type="hidden" name="CheckIds[@i]" value="@checks[i].ItemId" />
+                }
+                <button type="submit" class="btn btn-outline-primary w-100">@AllFineLabel(checks)</button>
+            </form>
+        }
+    }
+
+    @if (worn.Count > 0)
+    {
+        <h2>Worth a close look</h2>
+        <ul class="cards" aria-label="Past their usual life">
+            @foreach (var line in worn)
+            {
+                <li class="status-due">
+                    <a class="card-link" href="/items/@line.ItemId/tick">
+                        <span class="status-icon" aria-hidden="true">!</span>
+                        <span class="card-body-text">
+                            <span class="card-name">@line.Name</span>
+                            <span class="card-headline">@line.Note</span>
                         </span>
                         <span class="chevron" aria-hidden="true">›</span>
                     </a>
@@ -108,6 +145,11 @@
         <a href="/cars/@CarId/odometer">Odometer</a>
         <a href="/cars/@CarId/history">History</a>
         <a href="/cars/@CarId/items/add">Add an item</a>
+        <a href="/cars/@CarId/edit">Edit car</a>
+        @if (view.Lines.Any(l => l.MissingStartingPoint))
+        {
+            <a href="/cars/@CarId/setup">Starting points</a>
+        }
     </nav>
 
     <div class="action-bar">
@@ -120,12 +162,33 @@
 
     [Parameter] public int CarId { get; set; }
 
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
+    [SupplyParameterFromForm(FormName = "tick-checks")] private List<int>? CheckIds { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
         view = await Get.Execute(User.Id, CarId);
         if (view is null)
             Navigation.NotFound();
+        else
+            LastCarCookie.Write(Http, CarId);
     }
+
+    private async Task TickAll()
+    {
+        var result = await TickChecks.Execute(User.Id, CarId, CheckIds ?? []);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+        Navigation.NavigateTo($"cars/{CarId}");
+    }
+
+    private static string AllFineLabel(List<ChecklistLine> checks) => checks.Count == 1
+        ? $"{checks[0].Name}: checked, fine"
+        : $"All {checks.Count} checks fine";
 
     private static DueStatus BannerStatus(List<ChecklistLine> toDo, List<ChecklistLine> needStart)
         => toDo.Count > 0 ? toDo.Max(l => l.Status)

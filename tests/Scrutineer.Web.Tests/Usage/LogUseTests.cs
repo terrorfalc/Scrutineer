@@ -174,4 +174,32 @@ public class LogUseTests
         using var ctx = db.NewContext();
         Assert.That(ctx.Uses.Count(), Is.Zero);
     }
+
+    [Test]
+    public async Task A_venue_typed_in_another_case_takes_the_spelling_already_used()
+    {
+        using var db = new TestDatabase();
+        var carId = AddCar(db);
+        await Log(db, TestDatabase.UserA, Command(carId, venue: "Curborough", date: Day.AddDays(-7)));
+
+        await Log(db, TestDatabase.UserA, Command(carId, venue: "curborough"));
+        await Log(db, TestDatabase.UserA, Command(carId, venue: "Snetterton"));
+
+        using var ctx = db.NewContext();
+        Assert.That(ctx.Uses.Select(u => u.Venue).ToList(), Is.EquivalentTo(new[] { "Curborough", "Curborough", "Snetterton" }));
+    }
+
+    [Test]
+    public async Task Another_users_spelling_is_not_borrowed()
+    {
+        using var db = new TestDatabase();
+        var mine = AddCar(db);
+        var theirs = AddCar(db, TestDatabase.UserB);
+        await Log(db, TestDatabase.UserB, Command(theirs, venue: "CURBOROUGH"));
+
+        await Log(db, TestDatabase.UserA, Command(mine, venue: "Curborough"));
+
+        using var ctx = db.NewContext();
+        Assert.That(ctx.Uses.Single(u => u.CarId == mine).Venue, Is.EqualTo("Curborough"));
+    }
 }

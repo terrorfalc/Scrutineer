@@ -12,7 +12,7 @@ public sealed record SetupView(int CarId, string CarName, IReadOnlyList<SetupIte
 
 public sealed class GetSetupItems(ScrutineerDbContext db, EvaluateCar evaluate)
 {
-    /// <summary>Lists the items that still need a starting point, however many entries they already have.</summary>
+    /// <summary>Lists the items with a limit (a rough guide included) that still needs a starting point, however many entries they already have.</summary>
     public async Task<SetupView?> Execute(string userId, int carId, CancellationToken ct = default)
     {
         var car = await db.Cars.OwnedBy(userId).WithMaintenanceData().FirstOrDefaultAsync(c => c.Id == carId, ct);
@@ -21,7 +21,7 @@ public sealed class GetSetupItems(ScrutineerDbContext db, EvaluateCar evaluate)
 
         var useTypes = await db.UseTypes.VisibleTo(userId).ToListAsync(ct);
         var items = evaluate.Execute(car, useTypes).Items
-            .Where(e => e.Result.Status == DueStatus.NeedsStartingPoint)
+            .Where(e => e.Result.MissingStartingPoint)
             .OrderBy(e => e.Item.SortOrder)
             .Select(e => new SetupItem(e.Item.Id, e.Item.Name, e.Item.Kind))
             .ToList();

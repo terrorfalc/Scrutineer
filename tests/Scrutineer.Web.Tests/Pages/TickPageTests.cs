@@ -21,9 +21,43 @@ public class TickPageTests
 
         var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/items/{itemId}/tick"));
 
-        Assert.That(html, Does.Contain("Checked, fine"));
-        Assert.That(html, Does.Contain("Replaced"));
+        Assert.That(html, Does.Contain("name=\"Input.Outcome\" value=\"Checked\" class=\"btn btn-primary\">Checked, fine</button>"));
+        Assert.That(html, Does.Contain("name=\"Input.Outcome\" value=\"Replaced\" class=\"btn btn-outline-primary\">Replaced</button>"));
         Assert.That(html, Does.Not.Contain(">Done<"));
+        Assert.That(html, Does.Not.Contain("type=\"radio\""));
+    }
+
+    [Test]
+    public async Task Service_item_has_one_done_button_and_no_choice()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(factory, carId, "Brake fluid");
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/items/{itemId}/tick"));
+
+        Assert.That(html, Does.Contain("value=\"Done\" class=\"btn btn-primary\">Done</button>"));
+        Assert.That(html, Does.Not.Contain("type=\"radio\""));
+        Assert.That(html, Does.Not.Contain(">Save<"));
+    }
+
+    [Test]
+    public async Task Offers_the_last_outings_date_and_prefills_it_from_the_link()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(factory, carId, FrontPads);
+        await Arrange(factory, carId);
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/items/{itemId}/tick"));
+        Assert.That(html, Does.Contain($"href=\"/items/{itemId}/tick?date=2027-05-20\">Use the last outing's date, 20 May 2027"));
+
+        var prefilled = await client.GetStringAsync($"/items/{itemId}/tick?date=2027-05-20");
+        Assert.That(prefilled, Does.Contain("value=\"2027-05-20\""));
+        Assert.That(prefilled, Does.Not.Contain("Use the last outing"));
+        Assert.That(await client.GetStringAsync($"/items/{itemId}/tick?date=2099-01-01"), Does.Contain("value=\"2027-06-01\""));
     }
 
     [Test]

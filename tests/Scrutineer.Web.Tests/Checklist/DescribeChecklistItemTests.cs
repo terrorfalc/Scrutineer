@@ -84,7 +84,7 @@ public class DescribeChecklistItemTests
 
         var wording = Describe.Execute(ItemKind.Service, Item(DueStatus.Overdue, wear, time), null, Context);
 
-        Assert.That(wording.Headline, Is.EqualTo("overdue since 3 May 2027"));
+        Assert.That(wording.Headline, Is.EqualTo("was due 3 May 2027"));
     }
 
     [Test]
@@ -118,7 +118,7 @@ public class DescribeChecklistItemTests
         var wording = Describe.Execute(ItemKind.Service, Item(DueStatus.Ok, wear, outings), null, Context);
 
         Assert.That(wording.Headline, Is.EqualTo("after every outing"));
-        Assert.That(wording.Note, Is.EqualTo("less than 1 track day left"));
+        Assert.That(wording.Note, Is.EqualTo("past its usual life, check closely"));
     }
 
     [Test]

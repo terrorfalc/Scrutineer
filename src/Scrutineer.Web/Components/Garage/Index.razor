@@ -5,9 +5,11 @@
 @using Scrutineer.Web.Features.Cars
 
 @code {
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
-        var cars = await List.Execute(User.Id);
-        Navigation.NavigateTo(cars.Count == 0 ? "cars/add" : $"cars/{cars[0].Id}");
+        var carId = ChooseHomeCar.Execute(await List.Execute(User.Id), LastCarCookie.Read(Http));
+        Navigation.NavigateTo(carId is { } id ? $"cars/{id}" : "cars/add");
     }
 }

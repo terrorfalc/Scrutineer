@@ -13,7 +13,7 @@ public class AddAndRemoveServiceItemTests
     private static async Task<CommandResult<int>> Add(TestDatabase db, string userId, int carId, ItemForm form)
     {
         await using var ctx = db.NewContext();
-        return await new AddServiceItem(ctx, new BuildItemLimits()).Execute(userId, carId, form);
+        return await new AddServiceItem(ctx, new BuildItemLimits(), TestClock.On(new DateOnly(2027, 6, 1))).Execute(userId, carId, form);
     }
 
     private static async Task<CommandResult<int>> Remove(TestDatabase db, string userId, int itemId)
@@ -44,6 +44,8 @@ public class AddAndRemoveServiceItemTests
         Assert.That(item.CarId, Is.EqualTo(carId));
         Assert.That(item.SortOrder, Is.EqualTo(6));
         Assert.That(item.Limits, Has.Count.EqualTo(1));
+        Assert.That(item.AddedOn, Is.EqualTo(new DateOnly(2027, 6, 1)));
+        Assert.That(item.AddedAtUtc, Is.Not.Null);
     }
 
     [Test]
@@ -90,5 +92,20 @@ public class AddAndRemoveServiceItemTests
         Assert.That(remove.Found, Is.False);
         await using var check = db.NewContext();
         Assert.That(await check.Items.CountAsync(i => i.CarId == carId), Is.EqualTo(6));
+    }
+
+    [Test]
+    public async Task A_second_item_with_the_same_name_is_refused()
+    {
+        using var db = new TestDatabase();
+        var carId = await db.AddTemplateCarAsync(TestDatabase.UserA);
+        var form = Clutch();
+        form.Name = " brake FLUID ";
+
+        var result = await Add(db, TestDatabase.UserA, carId, form);
+
+        Assert.That(result.Errors["Name"], Is.EqualTo("This car already has an item called brake FLUID."));
+        var other = await db.AddTemplateCarAsync(TestDatabase.UserA, "Caterham");
+        Assert.That((await Add(db, TestDatabase.UserA, other, Clutch())).Succeeded, Is.True, "names only need to differ within a car");
     }
 }

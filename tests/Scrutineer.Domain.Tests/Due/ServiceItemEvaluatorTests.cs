@@ -75,4 +75,54 @@ public class ServiceItemEvaluatorTests
         var result = _sut.Evaluate(item, TrackDays(), Ctx);
         Assert.That(result.Limits[0].Since, Is.EqualTo(new LogEntry(TestData.D(2027, 1, 1), LogOutcome.Done)));
     }
+
+    [Test]
+    public void Outings_check_with_no_entries_counts_from_when_the_item_was_added()
+    {
+        var added = new LogEntry(TestData.D(2027, 3, 1), LogOutcome.Checked, Sequence: 100);
+        var pads = new ServiceItem(ItemKind.InspectAndReplace, new Limit[] { new OutingsLimit(1), FourTrackDaysGuide }, Array.Empty<LogEntry>(), added);
+        var result = _sut.Evaluate(pads, TrackDays((2, 1), (4, 1)), Ctx);
+        Assert.That(result.Status, Is.EqualTo(DueStatus.Due));
+        Assert.That(result.Limits[0].Since, Is.EqualTo(added));
+        Assert.That(result.Limits[0].SinceAdded, Is.True);
+        Assert.That(result.Limits[1].Status, Is.EqualTo(DueStatus.NeedsStartingPoint));
+    }
+
+    [Test]
+    public void Outings_check_added_with_no_outings_since_is_ok()
+    {
+        var pads = new ServiceItem(ItemKind.InspectAndReplace, new Limit[] { new OutingsLimit(1) }, Array.Empty<LogEntry>(),
+            new LogEntry(TestData.D(2027, 3, 1), LogOutcome.Checked));
+        Assert.That(_sut.Evaluate(pads, TrackDays((2, 1)), Ctx).Status, Is.EqualTo(DueStatus.Ok));
+    }
+
+    [Test]
+    public void Time_and_wear_limits_still_need_a_starting_point_after_the_item_is_added()
+    {
+        var oil = new ServiceItem(ItemKind.Service, new Limit[] { new TimeLimit(TimeUnit.Months, 12) }, Array.Empty<LogEntry>(),
+            new LogEntry(TestData.D(2027, 3, 1), LogOutcome.Checked));
+        Assert.That(_sut.Evaluate(oil, TrackDays(), Ctx).Status, Is.EqualTo(DueStatus.NeedsStartingPoint));
+    }
+
+    [Test]
+    public void A_real_entry_wins_over_when_the_item_was_added()
+    {
+        var check = new LogEntry(TestData.D(2027, 4, 2), LogOutcome.Checked);
+        var pads = new ServiceItem(ItemKind.InspectAndReplace, new Limit[] { new OutingsLimit(1) }, new[] { check },
+            new LogEntry(TestData.D(2027, 3, 1), LogOutcome.Checked));
+        var result = _sut.Evaluate(pads, TrackDays((4, 1)), Ctx);
+        Assert.That(result.Status, Is.EqualTo(DueStatus.Ok));
+        Assert.That(result.Limits[0].Since, Is.EqualTo(check));
+        Assert.That(result.Limits[0].SinceAdded, Is.False);
+    }
+
+    [Test]
+    public void A_guide_with_nothing_to_count_from_is_a_missing_starting_point_without_changing_the_status()
+    {
+        var pads = new ServiceItem(ItemKind.InspectAndReplace, new Limit[] { new OutingsLimit(1), FourTrackDaysGuide }, Array.Empty<LogEntry>(),
+            new LogEntry(TestData.D(2027, 3, 1), LogOutcome.Checked));
+        var result = _sut.Evaluate(pads, TrackDays(), Ctx);
+        Assert.That(result.Status, Is.EqualTo(DueStatus.Ok));
+        Assert.That(result.MissingStartingPoint, Is.True);
+    }
 }

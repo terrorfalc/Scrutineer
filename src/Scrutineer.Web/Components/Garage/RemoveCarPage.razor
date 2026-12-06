@@ -1,0 +1,70 @@
+@page "/cars/{CarId:int}/remove"
+@inject ICurrentUser User
+@inject GetCarDetails Get
+@inject RemoveCar Remove
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Cars
+
+<PageTitle>Remove car</PageTitle>
+
+@if (view is not null)
+{
+    <h1>Remove @view.Name</h1>
+    <p>@WhatGoes(view) This can't be undone.</p>
+
+    <EditForm Model="confirm" FormName="remove-car" OnSubmit="Submit" method="post">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Remove @view.Name</button>
+            <a class="btn btn-outline-secondary" href="/cars/@CarId/edit">Cancel</a>
+        </div>
+    </EditForm>
+}
+
+@if (loaded && view is null)
+{
+    <MissingForm FormName="remove-car" />
+}
+
+@code {
+    private readonly object confirm = new();
+    private CarDetails? view;
+    private bool loaded;
+
+    [Parameter] public int CarId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, CarId);
+        loaded = true;
+    }
+
+    private async Task Submit()
+    {
+        var result = await Remove.Execute(User.Id, CarId);
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        Navigation.NavigateTo("");
+    }
+
+    private static string WhatGoes(CarDetails car)
+    {
+        var parts = new[]
+            {
+                Count(car.Uses, "outing", "outings"),
+                Count(car.Entries, "log entry", "log entries"),
+                Count(car.Readings, "odometer reading", "odometer readings"),
+            }
+            .Where(p => p is not null)
+            .ToList();
+        return parts.Count == 0
+            ? $"Remove {car.Name} and its items?"
+            : $"Remove {car.Name} with its items and all its history: {string.Join(", ", parts)}?";
+    }
+
+    private static string? Count(int count, string one, string many)
+        => count == 0 ? null : $"{count} {(count == 1 ? one : many)}";
+}

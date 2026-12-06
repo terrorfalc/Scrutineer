@@ -55,4 +55,23 @@ public class OdometerPageTests
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
+
+    [Test]
+    public async Task Shows_the_last_recorded_mileage_including_one_logged_with_work()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+        Assert.That(await client.GetStringAsync($"/cars/{carId}/odometer"), Does.Not.Contain("Last recorded"));
+
+        await using (var ctx = factory.NewContext())
+        {
+            ctx.Readings.Add(new OdometerRecord { CarId = carId, Date = new DateOnly(2027, 4, 1), Miles = 12_000 });
+            var oil = ctx.Items.Single(i => i.CarId == carId && i.Name == "Engine oil and filter");
+            ctx.Entries.Add(new LogEntryRecord { ServiceItemId = oil.Id, Date = new DateOnly(2027, 5, 1), Outcome = Scrutineer.Domain.Items.LogOutcome.Done, Odometer = 12_400 });
+            await ctx.SaveChangesAsync();
+        }
+
+        Assert.That(WebUtility.HtmlDecode(await client.GetStringAsync($"/cars/{carId}/odometer")), Does.Contain("Last recorded: 12,400 miles on 1 May 2027"));
+    }
 }

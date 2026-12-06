@@ -10,33 +10,9 @@
 <p>Each item starts with typical values for a track car. You can change any of them later.</p>
 
 <EditForm Model="Input" FormName="add-car" OnSubmit="Submit" method="post">
-    <UnplacedErrors Errors="errors" Fields="Fields" />
+    <UnplacedErrors Errors="errors" Fields="CarFormFields.FieldKeys" />
 
-    <div class="mb-3">
-        <label class="form-label" for="car-name">Name</label>
-        <input class="form-control" id="car-name" name="Input.Name" value="@Input.Name" maxlength="60" autocomplete="off" />
-        <FieldError Errors="errors" Field="Name" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="car-registration">Registration</label>
-        <input class="form-control" id="car-registration" name="Input.Registration" value="@Input.Registration" autocapitalize="characters" autocomplete="off" />
-        <FieldError Errors="errors" Field="Registration" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="car-make">Make</label>
-        <input class="form-control" id="car-make" name="Input.Make" value="@Input.Make" autocomplete="off" />
-        <FieldError Errors="errors" Field="Make" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="car-model">Model</label>
-        <input class="form-control" id="car-model" name="Input.Model" value="@Input.Model" autocomplete="off" />
-        <FieldError Errors="errors" Field="Model" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="car-year">Year</label>
-        <input class="form-control" id="car-year" name="Input.Year" value="@Input.Year" type="number" inputmode="numeric" />
-        <FieldError Errors="errors" Field="Year" />
-    </div>
+    <CarFormFields Input="Input" Errors="errors" />
 
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Add car</button>
@@ -44,12 +20,11 @@
 </EditForm>
 
 @code {
-    private static readonly string[] Fields = ["Name", "Registration", "Make", "Model", "Year"];
     private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
 
-    [SupplyParameterFromForm] private AddCarInput Input { get; set; } = default!;
+    [SupplyParameterFromForm] private CarInput Input { get; set; } = default!;
 
-    protected override void OnInitialized() => Input ??= new AddCarInput();
+    protected override void OnInitialized() => Input ??= new CarInput();
 
     private async Task Submit()
     {
@@ -62,14 +37,5 @@
         }
 
         Navigation.NavigateTo($"cars/{result.Value}/setup");
-    }
-
-    private sealed class AddCarInput
-    {
-        public string? Name { get; set; }
-        public string? Registration { get; set; }
-        public string? Make { get; set; }
-        public string? Model { get; set; }
-        public int? Year { get; set; }
     }
 }

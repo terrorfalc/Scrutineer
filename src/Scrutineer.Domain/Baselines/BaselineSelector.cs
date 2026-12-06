@@ -14,6 +14,6 @@ public sealed class BaselineSelector
 
     private static bool ResetsLimit(ItemKind kind, Limit limit, LogEntry entry)
         => kind == ItemKind.Service
-           || entry.Outcome == LogOutcome.Replaced
+           || entry.Outcome is LogOutcome.Replaced or LogOutcome.Done // Done is only left from when the item was a Service item.
            || (entry.Outcome == LogOutcome.Checked && limit is OutingsLimit);
 }

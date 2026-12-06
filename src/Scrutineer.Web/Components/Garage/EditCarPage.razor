@@ -1,0 +1,71 @@
+@page "/cars/{CarId:int}/edit"
+@inject ICurrentUser User
+@inject GetCarDetails Get
+@inject UpdateCar Update
+@inject NavigationManager Navigation
+@using Scrutineer.Web.Features.Cars
+
+<PageTitle>Edit car</PageTitle>
+
+@if (view is not null)
+{
+    <a class="back-link" href="/cars/@CarId">@view.Name</a>
+    <h1>Edit car</h1>
+
+    <EditForm Model="Input" FormName="edit-car" OnSubmit="Submit" method="post">
+        <UnplacedErrors Errors="errors" Fields="CarFormFields.FieldKeys" />
+        <CarFormFields Input="Input" Errors="errors" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+    </EditForm>
+
+    <nav class="quick-links" aria-label="Car">
+        <a href="/cars/@CarId">Cancel</a>
+        <a href="/cars/@CarId/remove">Remove this car</a>
+    </nav>
+}
+
+@if (loaded && view is null)
+{
+    <MissingForm FormName="edit-car" />
+}
+
+@code {
+    private CarDetails? view;
+    private bool loaded;
+    private IReadOnlyDictionary<string, string> errors = new Dictionary<string, string>();
+
+    [Parameter] public int CarId { get; set; }
+
+    [SupplyParameterFromForm(FormName = "edit-car")] private CarInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        view = await Get.Execute(User.Id, CarId);
+        loaded = true;
+        if (view is null)
+            return;
+
+        Input ??= new CarInput { Name = view.Name, Registration = view.Registration, Make = view.Make, Model = view.Model, Year = view.Year };
+    }
+
+    private async Task Submit()
+    {
+        var result = await Update.Execute(User.Id, CarId, new AddCarCommand(Input.Name ?? "", Input.Registration, Input.Make, Input.Model, Input.Year));
+        if (!result.Found)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            errors = result.Errors;
+            return;
+        }
+
+        Navigation.NavigateTo($"cars/{CarId}");
+    }
+}

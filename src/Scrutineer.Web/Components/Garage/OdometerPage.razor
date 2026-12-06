@@ -11,6 +11,10 @@
 {
     <a class="back-link" href="/cars/@CarId">@header.CarName</a>
     <h1>Odometer reading</h1>
+    @if (header.LastMileage is { } last)
+    {
+        <p class="page-kicker">Last recorded: @last.Miles.ToString("N0") miles on @last.Date.ToString("d MMM yyyy")</p>
+    }
 
     <EditForm Model="Input" FormName="odometer" OnSubmit="Submit" method="post">
         <UnplacedErrors Errors="errors" Fields="Fields" />

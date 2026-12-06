@@ -11,7 +11,7 @@
 @if (view is not null && DeleteRequested == "1")
 {
     <h1>Delete this reading?</h1>
-    <p>Delete this reading? This can't be undone.</p>
+    <p>@view.Miles.ToString("N0") miles on @view.Date.ToString("d MMM yyyy"). This can't be undone.</p>
 
     <EditForm Model="confirm" FormName="delete-reading" OnSubmit="SubmitDelete" method="post">
         <div class="form-actions">

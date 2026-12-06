@@ -48,4 +48,9 @@ public class DescribeLimitWorkingTests
             "A rough guide only: it never makes the item due",
         }));
     }
+
+    [Test]
+    public void Check_counted_from_when_the_item_was_added()
+        => Assert.That(DescribeLimitWorking.Execute(new LimitResult(new OutingsLimit(1), DueStatus.Ok, OutingsLeft: 1, LifeUsed: 0m, Since: Checked, SinceAdded: true), Context)[0],
+            Is.EqualTo("Counted from 1 May 2027 (when it was added)"));
 }

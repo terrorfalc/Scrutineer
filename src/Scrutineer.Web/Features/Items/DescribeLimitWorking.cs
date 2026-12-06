@@ -16,7 +16,8 @@ public static class DescribeLimitWorking
         if (result.Since is not { } since)
             return ["No starting point yet, so nothing is counted"];
 
-        var lines = new List<string> { $"Counted from {since.Date.ToString("d MMM yyyy", Culture)} ({OutcomeText(since.Outcome)})" };
+        var from = result.SinceAdded ? "when it was added" : OutcomeText(since.Outcome);
+        var lines = new List<string> { $"Counted from {since.Date.ToString("d MMM yyyy", Culture)} ({from})" };
         switch (result.Limit)
         {
             case WearLimit wear:

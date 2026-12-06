@@ -20,6 +20,8 @@ public sealed class UpdateServiceItem(ScrutineerDbContext db, BuildItemLimits bu
         var built = build.Execute(form, useTypeIds);
         if (built.Errors.Count > 0)
             return CommandResult.Invalid(built.Errors);
+        if (await db.Items.AnyNamedAsync(item.CarId, form.Name, item.Id, ct))
+            return CommandResult.Invalid("Name", DuplicateName.Message(form.Name));
 
         db.Limits.RemoveRange(item.Limits);
         item.Name = form.Name.Trim();

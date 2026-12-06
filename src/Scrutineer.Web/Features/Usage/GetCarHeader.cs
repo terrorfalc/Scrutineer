@@ -4,7 +4,10 @@ using Scrutineer.Web.Features.Shared;
 
 namespace Scrutineer.Web.Features.Usage;
 
-public sealed record CarHeader(int CarId, string CarName, DateOnly Today);
+/// <param name="LastMileage">The latest mileage recorded for the car (a reading, or one logged with work), shown as a reminder.</param>
+public sealed record CarHeader(int CarId, string CarName, DateOnly Today, LastMileage? LastMileage = null);
+
+public sealed record LastMileage(DateOnly Date, int Miles);
 
 public sealed class GetCarHeader(ScrutineerDbContext db, Clock clock)
 {
@@ -15,6 +18,19 @@ public sealed class GetCarHeader(ScrutineerDbContext db, Clock clock)
             .Select(c => c.Name)
             .FirstOrDefaultAsync(ct);
 
-        return name is null ? null : new CarHeader(carId, name, clock.Today());
+        if (name is null)
+            return null;
+
+        var reading = await db.Readings.Where(r => r.CarId == carId)
+            .OrderByDescending(r => r.Date).ThenByDescending(r => r.Miles)
+            .Select(r => new LastMileage(r.Date, r.Miles))
+            .FirstOrDefaultAsync(ct);
+        var logged = await db.Entries.Where(e => e.Odometer != null && db.Items.Any(i => i.Id == e.ServiceItemId && i.CarId == carId))
+            .OrderByDescending(e => e.Date).ThenByDescending(e => e.Odometer)
+            .Select(e => new LastMileage(e.Date, e.Odometer!.Value))
+            .FirstOrDefaultAsync(ct);
+        var last = new[] { reading, logged }.OfType<LastMileage>().OrderByDescending(m => m.Date).ThenByDescending(m => m.Miles).FirstOrDefault();
+
+        return new CarHeader(carId, name, clock.Today(), last);
     }
 }

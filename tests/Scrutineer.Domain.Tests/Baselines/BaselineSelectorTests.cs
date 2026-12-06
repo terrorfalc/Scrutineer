@@ -46,4 +46,14 @@ public class BaselineSelectorTests
         Assert.That(_sut.Select(ItemKind.Service, new TimeLimit(TimeUnit.Months, 12), new[] { second, first }), Is.EqualTo(second));
         Assert.That(_sut.Select(ItemKind.Service, new TimeLimit(TimeUnit.Months, 12), new[] { first, second }), Is.EqualTo(second));
     }
+
+    [Test]
+    public void Done_from_before_a_service_item_became_inspect_and_replace_still_resets_everything()
+    {
+        var done = new LogEntry(TestData.D(2027, 4, 1), LogOutcome.Done);
+        var entries = new[] { ReplacedMar, done, CheckedMay };
+        Assert.That(_sut.Select(ItemKind.InspectAndReplace, Wear, entries), Is.EqualTo(done));
+        Assert.That(_sut.Select(ItemKind.InspectAndReplace, new TimeLimit(TimeUnit.Years, 5), entries), Is.EqualTo(done));
+        Assert.That(_sut.Select(ItemKind.InspectAndReplace, new OutingsLimit(1), entries), Is.EqualTo(CheckedMay));
+    }
 }

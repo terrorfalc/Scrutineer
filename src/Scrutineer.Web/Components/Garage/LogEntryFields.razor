@@ -1,13 +1,17 @@
 @* The outcome, date, odometer, notes and part fields of a maintenance log entry. Posted as Input.<Property>. *@
 
-<div class="mb-3">
-    <div class="form-label">What did you do?</div>
-    <ChoiceButtons Name="Input.Outcome" Options="OutcomeOptions(Kind)" Selected="@Input.Outcome?.ToString()" />
-    <FieldError Errors="Errors" Field="Outcome" />
-</div>
+@if (ShowOutcome)
+{
+    <div class="mb-3">
+        <div class="form-label">What did you do?</div>
+        <ChoiceButtons Name="Input.Outcome" Options="OutcomeOptions(Kind)" Selected="@Input.Outcome?.ToString()" />
+        <FieldError Errors="Errors" Field="Outcome" />
+    </div>
+}
 <div class="mb-3">
     <label class="form-label" for="entry-date">Date</label>
     <input class="form-control" type="date" id="entry-date" name="Input.Date" value="@Input.Date?.ToString("yyyy-MM-dd")" />
+    @DateHint
     <FieldError Errors="Errors" Field="Date" />
 </div>
 <details class="fold" open="@ShowExtras">
@@ -35,6 +39,11 @@
     [Parameter, EditorRequired] public LogEntryInput Input { get; set; } = null!;
     [Parameter, EditorRequired] public ItemKind Kind { get; set; }
     [Parameter, EditorRequired] public IReadOnlyDictionary<string, string> Errors { get; set; } = null!;
+
+    /// <summary>False when the page asks for the outcome with its submit buttons instead.</summary>
+    [Parameter] public bool ShowOutcome { get; set; } = true;
+
+    [Parameter] public RenderFragment? DateHint { get; set; }
 
     // Folded unless something is already in them or one of them has an error.
     private bool ShowExtras => Input.Odometer is not null || !string.IsNullOrWhiteSpace(Input.PartUsed) || !string.IsNullOrWhiteSpace(Input.Notes)

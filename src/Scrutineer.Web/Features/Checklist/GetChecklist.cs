@@ -8,7 +8,7 @@ using Scrutineer.Web.Features.Shared;
 
 namespace Scrutineer.Web.Features.Checklist;
 
-public sealed record ChecklistLine(int ItemId, string Name, ItemKind Kind, DueStatus Status, string Headline, string? Note);
+public sealed record ChecklistLine(int ItemId, string Name, ItemKind Kind, DueStatus Status, string Headline, string? Note, bool MissingStartingPoint = false, bool IsRoutineCheck = false, bool PastGuideLife = false);
 
 public sealed record ChecklistView(int CarId, string CarName, IReadOnlyList<CarSummary> OtherCars, IReadOnlyList<ChecklistLine> Lines)
 {
@@ -35,7 +35,9 @@ public sealed class GetChecklist(ScrutineerDbContext db, EvaluateCar evaluate, D
             .Select(e =>
             {
                 var wording = describe.Execute(e.Item.Kind, e.Result, latest, context);
-                return new ChecklistLine(e.Item.Id, e.Item.Name, e.Item.Kind, e.Result.Status, wording.Headline, wording.Note);
+                return new ChecklistLine(e.Item.Id, e.Item.Name, e.Item.Kind, e.Result.Status, wording.Headline, wording.Note, e.Result.MissingStartingPoint,
+                    RecogniseRoutineCheck.Execute(e.Item.Kind, e.Result),
+                    e.Result.Limits.Any(RecognisePastGuideLife.Execute));
             })
             .ToList();
 

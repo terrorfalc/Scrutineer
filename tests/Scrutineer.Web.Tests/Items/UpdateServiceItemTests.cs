@@ -124,4 +124,17 @@ public class UpdateServiceItemTests
         await using var ctx = db.NewContext();
         Assert.That(await ctx.Items.Where(i => i.Id == itemId).Select(i => i.Name).SingleAsync(), Is.EqualTo("Brake fluid"));
     }
+
+    [Test]
+    public async Task Renaming_to_another_items_name_is_refused_but_keeping_its_own_name_is_fine()
+    {
+        using var db = new TestDatabase();
+        var carId = await db.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(db, carId, "Brake fluid");
+        var form = await FormFor(db, itemId);
+
+        Assert.That((await Update(db, TestDatabase.UserA, itemId, form)).Succeeded, Is.True);
+        form.Name = "Gearbox oil";
+        Assert.That((await Update(db, TestDatabase.UserA, itemId, form)).Errors["Name"], Is.EqualTo("This car already has an item called Gearbox oil."));
+    }
 }

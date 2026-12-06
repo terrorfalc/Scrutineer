@@ -25,7 +25,7 @@ public sealed class UpdateUse(ScrutineerDbContext db, Clock clock)
 
         use.UseTypeId = command.UseTypeId;
         use.Date = command.Date;
-        use.Venue = fields.Venue;
+        use.Venue = await db.MatchVenueSpelling(userId, fields.Venue, ignoreUseId: use.Id, ct: ct);
         use.Intensity = command.Intensity;
         use.Notes = fields.Notes;
         await db.SaveChangesAsync(ct);

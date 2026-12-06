@@ -1,0 +1,34 @@
+@* The name, registration, make, model and year fields of a car. Posted as Input.<Property>. *@
+
+<div class="mb-3">
+    <label class="form-label" for="car-name">Name</label>
+    <input class="form-control" id="car-name" name="Input.Name" value="@Input.Name" maxlength="60" autocomplete="off" />
+    <FieldError Errors="Errors" Field="Name" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="car-registration">Registration</label>
+    <input class="form-control" id="car-registration" name="Input.Registration" value="@Input.Registration" autocapitalize="characters" autocomplete="off" />
+    <FieldError Errors="Errors" Field="Registration" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="car-make">Make</label>
+    <input class="form-control" id="car-make" name="Input.Make" value="@Input.Make" autocomplete="off" />
+    <FieldError Errors="Errors" Field="Make" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="car-model">Model</label>
+    <input class="form-control" id="car-model" name="Input.Model" value="@Input.Model" autocomplete="off" />
+    <FieldError Errors="Errors" Field="Model" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="car-year">Year</label>
+    <input class="form-control" id="car-year" name="Input.Year" value="@Input.Year" type="number" inputmode="numeric" />
+    <FieldError Errors="Errors" Field="Year" />
+</div>
+
+@code {
+    public static readonly string[] FieldKeys = ["Name", "Registration", "Make", "Model", "Year"];
+
+    [Parameter, EditorRequired] public CarInput Input { get; set; } = null!;
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, string> Errors { get; set; } = null!;
+}
