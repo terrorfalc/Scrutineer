@@ -1,0 +1,78 @@
+# Test, then deploy main to Azure: apply infra/main.bicep, then publish the web app. The app brings the
+# database schema up to date itself when it starts (Scrutineer__Database__MigrateOnStartup).
+#
+# Runs on every push to main, or by hand from the Actions tab. Running it by hand with "Open registration"
+# ticked lets the owner create their account; the next deploy closes registration again.
+name: Deploy
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      open_registration:
+        description: Open registration (only while creating the owner's account)
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Not secrets: who to sign in as. Filled in from infra/bootstrap.ps1's output.
+  AZURE_CLIENT_ID: ''
+  AZURE_TENANT_ID: ''
+  AZURE_SUBSCRIPTION_ID: ''
+  RESOURCE_GROUP: rg-scrutineer
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test Scrutineer.slnx --configuration Release
+      - run: dotnet publish src/Scrutineer.Web/Scrutineer.Web.csproj --configuration Release --output publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: publish
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC sign-in to Azure, no stored secret
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: infra
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: publish
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Apply infrastructure
+        id: infra
+        run: |
+          name=$(az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/main.bicep \
+            --parameters openRegistration=${{ inputs.open_registration == true }} \
+            --query properties.outputs.webAppName.value --output tsv)
+          echo "webAppName=$name" >> "$GITHUB_OUTPUT"
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ steps.infra.outputs.webAppName }}
+          package: publish

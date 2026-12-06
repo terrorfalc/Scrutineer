@@ -274,7 +274,8 @@ Keep it very simple for the owner at a glance, with progressive disclosure so an
 - **Registration** is closed by default (a config switch) until the owner opens it to others; the owner's account is created while it's open or by a seed step. *(Designer's call.)*
 - **Email:** a real sender for password reset and email confirmation before anyone other than the owner signs up. Provider is the builder's choice within the cost constraint.
 - **Security lessons carried from the audit:** no secrets in the repo (user-secrets locally, environment variables in production); lockout on failed sign-in; minimum password length ≥ 8; unique email; rate limiting on sign-in and the reg lookup; `DetailedErrors` off in production; a global error handler that shows plain-language messages; retry on transient database failures.
-- **Hosting:** Azure: App Service for the web app and Azure SQL for the database, under about £10/month together; the tiers are chosen when deploying. CI builds, runs the tests, and deploys.
+- **Hosting** *(decided 6 Dec 2026: the owner is the only user for now, so free tiers wherever possible)*: Azure, described as code in `infra/main.bicep` (Bicep: Azure's own, no state file to keep). A Linux web app on the free App Service tier (F1: sleeps when idle, daily CPU allowance; B1 is one parameter away), and a serverless Azure SQL database on the free offer (pauses when idle or when the monthly allowance runs out, rather than billing). The app connects as its own managed identity, which is the SQL server's Entra admin; SQL logins are off, so there are no database passwords. The app brings the schema up to date when it starts, so the pipeline never needs database access. Email is not set up while the owner is the only user.
+- **CI/CD:** GitHub Actions. Every branch push and pull request builds and runs the tests; every push to main also deploys (Bicep, then the app). GitHub signs in to Azure with a short-lived OIDC token, so no Azure secret is stored in GitHub. A manual run can open registration for the owner's sign-up; the next deploy closes it.
 
 ## 8. Testing
 
@@ -299,7 +300,7 @@ Keep it very simple for the owner at a glance, with progressive disclosure so an
 
 ## 10. Left to the builder
 
-- Blob storage and email providers; exact host and CI system.
+- Blob storage and email providers (not needed while the owner is the only user).
 - Draft template values (owner reviews them, section 5.6).
 - Test database approach for handler tests.
 - Exact page routes and layout details within the flows in section 6.

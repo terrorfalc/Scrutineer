@@ -6,7 +6,9 @@
 @using System.Text.Encodings.Web
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
+@using Microsoft.Extensions.Options
 @using Scrutineer.Web.Data
+@using Scrutineer.Web.Features.Shared
 
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
@@ -15,6 +17,7 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<ExternalLogin> Logger
+@inject IOptions<RegistrationOptions> Registration
 
 <PageTitle>Register</PageTitle>
 
@@ -23,6 +26,12 @@
 <h2>Associate your @ProviderDisplayName account.</h2>
 <hr />
 
+@if (!Registration.Value.Open)
+{
+    <p>Registration is closed, so a new account can't be made with @ProviderDisplayName.</p>
+}
+else
+{
 <div  class="alert alert-info">
     You've successfully authenticated with <strong>@ProviderDisplayName</strong>.
     Please enter an email address for this site below and click the Register button to finish
@@ -43,6 +52,7 @@
         </EditForm>
     </div>
 </div>
+}
 
 @code {
     public const string LoginCallbackAction = "LoginCallback";
@@ -139,6 +149,13 @@
 
     private async Task OnValidSubmitAsync()
     {
+        // Closed registration covers external sign-in too: no new accounts, only existing logins (handled in the callback).
+        if (!Registration.Value.Open)
+        {
+            message = "Error: Registration is closed.";
+            return;
+        }
+
         if (externalLoginInfo is null)
         {
             RedirectManager.RedirectToWithStatus("Account/Login", "Error loading external login information during confirmation.", HttpContext);
