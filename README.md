@@ -1,6 +1,6 @@
 # Scrutineer
 
-Scrutineer keeps a track car's maintenance honest: log track days and sprints, and it tells you what is due before the next outing.
+Scrutineer keeps a track car's maintenance honest: log track days, and it tells you what is due before the next outing.
 
 Local development uses SQL Server LocalDB. Production runs in Azure (free App Service tier plus a free serverless Azure SQL database), described in `infra/main.bicep` and deployed by GitHub Actions on every push to main; see `infra/README.md`.
 

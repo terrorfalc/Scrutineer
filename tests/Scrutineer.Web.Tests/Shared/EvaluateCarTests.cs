@@ -19,6 +19,7 @@ public class EvaluateCarTests
     private static (CarEvaluation Evaluation, int CarId) EvaluateSaved(CarRecord car, DueOptions? options = null)
     {
         using var db = new TestDatabase();
+        db.AddSprintUseType();
         car.OwnerId = TestDatabase.UserA;
         using (var ctx = db.NewContext())
         {
@@ -40,16 +41,16 @@ public class EvaluateCarTests
             Name = "Car",
             Uses =
             [
-                UseOn(UseTypeIds.TestDay, new DateOnly(2027, 2, 1)),
-                UseOn(UseTypeIds.TestDay, new DateOnly(2027, 3, 1)),
-                UseOn(UseTypeIds.TestDay, new DateOnly(2027, 4, 1)),
+                UseOn(TestUseTypes.Sprint, new DateOnly(2027, 2, 1)),
+                UseOn(TestUseTypes.Sprint, new DateOnly(2027, 3, 1)),
+                UseOn(TestUseTypes.Sprint, new DateOnly(2027, 4, 1)),
                 UseOn(UseTypeIds.TrackDay, new DateOnly(2027, 4, 10)),
             ],
         };
 
         var (evaluation, _) = EvaluateSaved(car);
 
-        Assert.That(evaluation.Context.TypicalUseTypeId, Is.EqualTo(UseTypeIds.TestDay));
+        Assert.That(evaluation.Context.TypicalUseTypeId, Is.EqualTo(TestUseTypes.Sprint));
     }
 
     [Test]

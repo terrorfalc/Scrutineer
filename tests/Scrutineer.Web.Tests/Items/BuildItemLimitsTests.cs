@@ -8,7 +8,7 @@ namespace Scrutineer.Web.Tests.Items;
 
 public class BuildItemLimitsTests
 {
-    private static readonly int[] KnownTypes = [UseTypeIds.TrackDay, TestUseTypes.Sprint, TestUseTypes.Hillclimb, UseTypeIds.TestDay];
+    private static readonly int[] KnownTypes = [UseTypeIds.TrackDay, TestUseTypes.Sprint, TestUseTypes.Hillclimb, TestUseTypes.TestDay];
 
     private static ItemLimitsResult Build(ItemForm form) => new BuildItemLimits().Execute(form, KnownTypes);
 

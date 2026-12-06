@@ -10,16 +10,19 @@
     {
         @LifeField(type)
     }
-    <details class="fold" open="@ShowOtherTypes">
-        <summary>Other kinds of outing</summary>
-        <div class="form-hint mb-2">Leave blank to work them out from track days.</div>
-        <div class="row g-2">
-            @foreach (var type in UseTypes.Where(t => t.Id != UseTypeIds.TrackDay))
-            {
-                <div class="col-6">@LifeField(type)</div>
-            }
-        </div>
-    </details>
+    @if (UseTypes.Any(t => t.Id != UseTypeIds.TrackDay))
+    {
+        <details class="fold" open="@ShowOtherTypes">
+            <summary>Other kinds of outing</summary>
+            <div class="form-hint mb-2">Leave blank to work them out from track days.</div>
+            <div class="row g-2">
+                @foreach (var type in UseTypes.Where(t => t.Id != UseTypeIds.TrackDay))
+                {
+                    <div class="col-6">@LifeField(type)</div>
+                }
+            </div>
+        </details>
+    }
 
     <div class="mb-3">
         <label class="form-label" for="life-road-miles">or road miles</label>
@@ -35,9 +38,11 @@
         <label class="form-label" for="life-outings">or every</label>
         <div class="d-flex align-items-center gap-2">
             <input class="form-control" type="number" inputmode="numeric" id="life-outings" name="Input.OutingsCount" value="@Form.OutingsCount" />
-            <span>outings</span>
+            <span>@(UseTypes.Count == 1 ? Plural(UseTypes[0].Name) : "outings")</span>
         </div>
         <FieldError Errors="Errors" Field="OutingsCount" />
+        @if (UseTypes.Count > 1)
+        {
         <details class="fold" open="@(Form.OutingsUseTypeIds.Count > 0 || Errors.ContainsKey("OutingsUseTypeIds"))">
             <summary>Only count some kinds of outing</summary>
             <div class="form-hint">None ticked = all of them.</div>
@@ -51,6 +56,11 @@
             }
             <FieldError Errors="Errors" Field="OutingsUseTypeIds" />
         </details>
+        }
+        else
+        {
+            <FieldError Errors="Errors" Field="OutingsUseTypeIds" />
+        }
     </div>
 
     <div class="mb-3">

@@ -104,7 +104,7 @@ Not reused: the four modules and their contracts, the WASM client and its HTTP A
 ### 5.1 Concepts
 
 - **Car**: belongs to one user. Registration (optional), make, model, year, a display name ("Elise").
-- **Use type**: a row of reference data, not code. Seeded: Track day and Test day. *(Revised 6 Dec 2026: the owner is the only user and doesn't do sprints or hillclimbs, so those two were removed; any logged ones became light track days with a note. The domain still handles any number of types, so they can come back as rows.)* Each has a `TrackDayEquivalent`: how much of a typical track day's wear one outing of this type causes, used only when an item has no life of its own for the type. The table leaves room for user-owned rows later (nullable owner), without changing existing data.
+- **Use type**: a row of reference data, not code. Seeded: Track day only. *(Revised 6 Dec 2026: the owner is the only user and doesn't do sprints, hillclimbs or test days, so those were removed; logged sprints and hillclimbs became light track days, and test days became track days of the same intensity, each with a note saying what it was logged as. The domain still handles any number of types, so they can come back as rows. With one type, the screens ask no type question: logging has no type buttons, and an outings count reads in track days with no filter by type.)* Each has a `TrackDayEquivalent`: how much of a typical track day's wear one outing of this type causes, used only when an item has no life of its own for the type. The table leaves room for user-owned rows later (nullable owner), without changing existing data.
 - **Intensity**: how hard an outing was. Three values: Light, Typical, Heavy, each with a multiplier (placeholders: 0.5, 1, 1.5). Defaults to Typical.
 - **Use** (one outing): car, use type, date, venue (free text, recent venues suggested), intensity, optional odometer reading, optional notes.
 - **Odometer reading**: car, date, reading. Logged on its own for road driving, or created from a use's optional odometer.
@@ -204,7 +204,6 @@ Tyres are Inspect and replace so that the per-outing *Checked* doesn't reset the
 | Use type | Track-day equivalent |
 |---|---|
 | Track day | 1 |
-| Test day | 1 |
 
 | Intensity | Multiplier |
 |---|---|
@@ -218,19 +217,19 @@ Phone first: big tap targets, few fields, sensible defaults, one primary action 
 
 ```
 HOME                                       LOG A USE
-Elise · 3 to do before next use            Type   [Track day] [Test day]
-[ Log a use ]  [ Odometer ]                Date   Today
-                                           Venue  Snetterton ▾   (recent ones first)
-Before next use                            How hard  [Light] [Typical] [Heavy]
- ! Brake fluid   overdue                   Odometer   (optional)
- ✓ Front pads    check after Snetterton    [ Save ]
+Elise · 3 to do before next use            Date   Today
+[ Log a use ]  [ Odometer ]                Venue  Snetterton ▾   (recent ones first)
+                                           How hard  [Light] [Typical] [Heavy]
+Before next use                            Odometer   (optional)
+ ! Brake fluid   overdue                   [ Save ]
+ ✓ Front pads    check after Snetterton
                  (roughly 2 track days left)
  · Engine oil    ~1 track day left
  · Gearbox oil   due in 4 months
 ```
 
 - **Home** (one car at a time; a switcher if the user has more than one): due items first (Overdue, then Due, including inspections), then items needing a starting point, then the rest with what's left. Two primary actions: Log a use, Odometer.
-- **Log a use:** type buttons (last-used type preselected), date defaults to today, venue with recent suggestions, how hard (Typical preselected), optional odometer. One Save.
+- **Log a use:** type buttons when there's more than one type (last-used type preselected), date defaults to today, venue with recent suggestions, how hard (Typical preselected), optional odometer. One Save.
 - **Odometer:** one number field (and date, default today). Rejects a reading lower than an earlier one, with a clear message.
 - **Tick an item:** date (default today, with a one-tap shortcut to the last outing's date); optional odometer, notes, photo (phone camera), part used. Then, for Service items, one **Done** button; for Inspect-and-replace items, two: **Checked, fine** and **Replaced**. The button saves: it creates a log entry, which resets the right limits (5.3).
 - **All checks fine:** when to-do items are routine checks (made due only by an outings count), the car page offers one button that ticks them all off as fine today. *(Added 6 Dec 2026.)*
@@ -240,7 +239,7 @@ Before next use                            How hard  [Light] [Typical] [Heavy]
 
   ```
   Brake fluid
-  Lasts about   [ 3 ] track days   [   ] test days   (optional)
+  Lasts about   [ 3 ] track days                     (optional)
             or  [    ] road miles                    (optional)
             or  [ 12 ] months
   ```

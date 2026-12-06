@@ -14,7 +14,6 @@ public sealed class UseTypeConfiguration : IEntityTypeConfiguration<UseTypeRecor
         builder.Property(t => t.TrackDayEquivalent).HasPrecision(6, 3);
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(t => t.OwnerId).OnDelete(DeleteBehavior.Restrict);
         builder.HasData(
-            new UseTypeRecord { Id = 1, Name = "Track day", PluralName = "Track days", TrackDayEquivalent = 1.0m, OwnerId = null, SortOrder = 1 },
-            new UseTypeRecord { Id = 4, Name = "Test day", PluralName = "Test days", TrackDayEquivalent = 1.0m, OwnerId = null, SortOrder = 4 });
+            new UseTypeRecord { Id = 1, Name = "Track day", PluralName = "Track days", TrackDayEquivalent = 1.0m, OwnerId = null, SortOrder = 1 });
     }
 }

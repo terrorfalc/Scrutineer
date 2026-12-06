@@ -50,6 +50,7 @@ public class HistoryPagesTests
     public async Task Saving_a_use_correction_returns_to_the_history()
     {
         using var factory = new ScrutineerAppFactory();
+        factory.AddSprintUseType();
         var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
         var (useId, _, _) = await AddOneOfEach(factory, carId);
         using var client = factory.CreateClientFor(TestDatabase.UserA);
@@ -57,14 +58,14 @@ public class HistoryPagesTests
         var response = await FormPost.PostAsync(client, $"/uses/{useId}/edit", "edit-use",
             new Dictionary<string, string>
             {
-                ["Input.UseTypeId"] = "4", ["Input.Date"] = "2027-05-21", ["Input.Venue"] = "Oulton", ["Input.Intensity"] = "Heavy",
+                ["Input.UseTypeId"] = TestUseTypes.Sprint.ToString(), ["Input.Date"] = "2027-05-21", ["Input.Venue"] = "Oulton", ["Input.Intensity"] = "Heavy",
             });
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(response.Headers.Location!.AbsolutePath, Is.EqualTo($"/cars/{carId}/history"));
         await using var ctx = factory.NewContext();
         var use = await ctx.Uses.SingleAsync(u => u.Id == useId);
-        Assert.That((use.UseTypeId, use.Venue, use.Intensity), Is.EqualTo((4, "Oulton", Intensity.Heavy)));
+        Assert.That((use.UseTypeId, use.Venue, use.Intensity), Is.EqualTo((TestUseTypes.Sprint, "Oulton", Intensity.Heavy)));
     }
 
     [Test]

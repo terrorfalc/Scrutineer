@@ -38,6 +38,14 @@ internal sealed class TestDatabase : IDisposable
         return car.Id;
     }
 
+    /// <summary>Adds a light "Sprint" use type (id <see cref="TestUseTypes.Sprint"/>), for tests of choosing between types.</summary>
+    public void AddSprintUseType()
+    {
+        using var ctx = NewContext();
+        ctx.UseTypes.Add(new UseTypeRecord { Id = TestUseTypes.Sprint, Name = "Sprint", PluralName = "Sprints", TrackDayEquivalent = 0.3m, SortOrder = 2 });
+        ctx.SaveChanges();
+    }
+
     public void Dispose() => _connection.Dispose();
 
     private static ApplicationUser NewUser(string id, string email) => new()

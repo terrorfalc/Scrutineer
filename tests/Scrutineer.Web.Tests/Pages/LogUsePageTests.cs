@@ -32,15 +32,30 @@ public class LogUsePageTests
     }
 
     [Test]
+    public async Task With_only_track_days_there_is_no_type_to_choose()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var html = await client.GetStringAsync($"/cars/{carId}/log");
+
+        Assert.That(html, Does.Not.Contain("What was it?"));
+        Assert.That(Regex.IsMatch(html, "<input[^>]*type=\"radio\"[^>]*name=\"Input.UseTypeId\""), Is.False);
+        Assert.That(Regex.IsMatch(html, "<input[^>]*type=\"hidden\"[^>]*name=\"Input.UseTypeId\"[^>]*value=\"1\""), Is.True);
+    }
+
+    [Test]
     public async Task Last_used_type_is_preselected()
     {
         using var factory = new ScrutineerAppFactory();
+        factory.AddSprintUseType();
         var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
         await using (var ctx = factory.NewContext())
         {
             ctx.Uses.Add(new UseRecord
             {
-                CarId = carId, UseTypeId = UseTypeIds.TestDay, Date = new DateOnly(2027, 5, 20),
+                CarId = carId, UseTypeId = TestUseTypes.Sprint, Date = new DateOnly(2027, 5, 20),
                 Intensity = Intensity.Typical, RecordedAtUtc = new DateTime(2027, 5, 20, 18, 0, 0, DateTimeKind.Utc),
             });
             await ctx.SaveChangesAsync();
@@ -49,7 +64,7 @@ public class LogUsePageTests
 
         var html = await client.GetStringAsync($"/cars/{carId}/log");
 
-        Assert.That(RadioTag(html, "Input.UseTypeId", UseTypeIds.TestDay), Does.Contain("checked"));
+        Assert.That(RadioTag(html, "Input.UseTypeId", TestUseTypes.Sprint), Does.Contain("checked"));
         Assert.That(RadioTag(html, "Input.UseTypeId", UseTypeIds.TrackDay), Does.Not.Contain("checked"));
         Assert.That(RadioTag(html, "Input.Intensity", "Typical"), Does.Contain("checked"));
     }

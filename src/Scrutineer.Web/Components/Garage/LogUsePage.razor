@@ -15,11 +15,7 @@
     <EditForm Model="Input" FormName="log-use" OnSubmit="Submit" method="post">
         <UnplacedErrors Errors="errors" Fields="Fields" />
 
-        <div class="mb-3">
-            <div class="form-label" id="use-type-label">What was it?</div>
-            <ChoiceButtons Name="Input.UseTypeId" Options="useTypeOptions" Selected="@Input.UseTypeId.ToString()" />
-            <FieldError Errors="errors" Field="UseTypeId" />
-        </div>
+        <UseTypeChoice Options="useTypeOptions" Selected="Input.UseTypeId" Errors="errors" />
         <div class="mb-3">
             <label class="form-label" for="use-date">Date</label>
             <input class="form-control" type="date" id="use-date" name="Input.Date" value="@Input.Date?.ToString("yyyy-MM-dd")" />

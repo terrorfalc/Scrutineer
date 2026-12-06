@@ -22,6 +22,8 @@ public sealed class ScrutineerAppFactory : WebApplicationFactory<Program>
     public Task<int> AddTemplateCarAsync(string ownerId, string name = "Elise")
         => _database.AddTemplateCarAsync(ownerId, name);
 
+    public void AddSprintUseType() => _database.AddSprintUseType();
+
     public HttpClient CreateClientFor(string? userId)
     {
         var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });

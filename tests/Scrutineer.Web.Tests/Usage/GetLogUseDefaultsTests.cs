@@ -8,7 +8,6 @@ namespace Scrutineer.Web.Tests.Usage;
 public class GetLogUseDefaultsTests
 {
     private static readonly DateOnly Today = new(2027, 6, 1);
-    private const int TestDay = UseTypeIds.TestDay;
 
     private static UseRecord Use(int useTypeId, DateOnly date, string? venue, int minutes = 0) => new()
     {
@@ -38,16 +37,17 @@ public class GetLogUseDefaultsTests
     public async Task Preselects_the_last_used_type()
     {
         using var db = new TestDatabase();
+        db.AddSprintUseType();
         var carId = AddCar(db, TestDatabase.UserA,
             Use(UseTypeIds.TrackDay, new DateOnly(2027, 4, 1), null),
-            Use(TestDay, new DateOnly(2027, 5, 1), null));
+            Use(TestUseTypes.Sprint, new DateOnly(2027, 5, 1), null));
 
         var defaults = await Get(db, TestDatabase.UserA, carId);
 
-        Assert.That(defaults!.SelectedUseTypeId, Is.EqualTo(TestDay));
+        Assert.That(defaults!.SelectedUseTypeId, Is.EqualTo(TestUseTypes.Sprint));
         Assert.That(defaults.CarName, Is.EqualTo("Civic"));
         Assert.That(defaults.Today, Is.EqualTo(Today));
-        Assert.That(defaults.UseTypes.Select(t => t.Id), Is.EqualTo(new[] { 1, 4 }));
+        Assert.That(defaults.UseTypes.Select(t => t.Id), Is.EqualTo(new[] { UseTypeIds.TrackDay, TestUseTypes.Sprint }));
     }
 
     [Test]

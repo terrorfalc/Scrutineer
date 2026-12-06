@@ -13,7 +13,7 @@ internal static class TestData
         [UseTypeIds.TrackDay] = new(UseTypeIds.TrackDay, "Track day", 1m),
         [TestUseTypes.Sprint] = new(TestUseTypes.Sprint, "Sprint", 0.3m),
         [TestUseTypes.Hillclimb] = new(TestUseTypes.Hillclimb, "Hillclimb", 0.3m),
-        [UseTypeIds.TestDay] = new(UseTypeIds.TestDay, "Test day", 1m),
+        [TestUseTypes.TestDay] = new(TestUseTypes.TestDay, "Test day", 1m),
     };
 
     public static DateOnly D(int year, int month, int day) => new(year, month, day);

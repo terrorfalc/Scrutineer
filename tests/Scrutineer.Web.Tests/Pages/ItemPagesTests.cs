@@ -47,6 +47,37 @@ public class ItemPagesTests
     }
 
     [Test]
+    public async Task With_only_track_days_the_outings_count_is_in_track_days_with_no_type_filter()
+    {
+        using var factory = new ScrutineerAppFactory();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(factory, carId, "Brake fluid");
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var html = await client.GetStringAsync($"/items/{itemId}/edit");
+
+        Assert.That(Regex.IsMatch(html, "name=\"Input.OutingsCount\"[^>]*/>\\s*<span>track days</span>"), Is.True);
+        Assert.That(html, Does.Not.Contain("name=\"Input.OutingsUseTypeIds\""));
+        Assert.That(html, Does.Not.Contain("Other kinds of outing"));
+    }
+
+    [Test]
+    public async Task With_another_use_type_the_outings_count_can_be_filtered_by_type()
+    {
+        using var factory = new ScrutineerAppFactory();
+        factory.AddSprintUseType();
+        var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
+        var itemId = await ItemId(factory, carId, "Brake fluid");
+        using var client = factory.CreateClientFor(TestDatabase.UserA);
+
+        var html = await client.GetStringAsync($"/items/{itemId}/edit");
+
+        Assert.That(Regex.IsMatch(html, "name=\"Input.OutingsCount\"[^>]*/>\\s*<span>outings</span>"), Is.True);
+        Assert.That(html, Does.Contain($"name=\"Input.OutingsUseTypeIds\" value=\"{TestUseTypes.Sprint}\""));
+        Assert.That(html, Does.Contain("Other kinds of outing"));
+    }
+
+    [Test]
     public async Task Edit_saves_the_new_life_and_goes_to_the_item()
     {
         using var factory = new ScrutineerAppFactory();
@@ -59,7 +90,7 @@ public class ItemPagesTests
             {
                 ["Input.Name"] = "Brake fluid", ["Input.Kind"] = "Service", ["Input.WearLife[1]"] = "2",
                 ["Input.TimeAmount"] = "18", ["Input.TimeUnit"] = "Months",
-                ["Input.OutingsCount"] = "5", ["Input.OutingsUseTypeIds"] = "4", ["Input.WearGuideOnly"] = "true",
+                ["Input.OutingsCount"] = "5", ["Input.OutingsUseTypeIds"] = "1", ["Input.WearGuideOnly"] = "true",
             });
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
@@ -71,13 +102,14 @@ public class ItemPagesTests
         var wear = item.Limits.OfType<WearLimitRecord>().Single();
         Assert.That(wear.Lives.Single().Life, Is.EqualTo(2m));
         Assert.That(wear.GuideOnly, Is.True);
-        Assert.That(item.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { 4 }));
+        Assert.That(item.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { 1 }));
     }
 
     [Test]
     public async Task Edit_keeps_every_ticked_outing_type()
     {
         using var factory = new ScrutineerAppFactory();
+        factory.AddSprintUseType();
         var carId = await factory.AddTemplateCarAsync(TestDatabase.UserA);
         var itemId = await ItemId(factory, carId, "Brake fluid");
         using var client = factory.CreateClientFor(TestDatabase.UserA);
@@ -89,13 +121,13 @@ public class ItemPagesTests
         [
             new("_handler", "edit-item"), new("__RequestVerificationToken", token),
             new("Input.Name", "Brake fluid"), new("Input.Kind", "Service"), new("Input.TimeUnit", "Months"),
-            new("Input.OutingsCount", "3"), new("Input.OutingsUseTypeIds", "1"), new("Input.OutingsUseTypeIds", "4"),
+            new("Input.OutingsCount", "3"), new("Input.OutingsUseTypeIds", "1"), new("Input.OutingsUseTypeIds", TestUseTypes.Sprint.ToString()),
         ]));
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         await using var ctx = factory.NewContext();
         var item = await ctx.Items.Include(i => i.Limits).SingleAsync(i => i.Id == itemId);
-        Assert.That(item.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { 1, 4 }));
+        Assert.That(item.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { UseTypeIds.TrackDay, TestUseTypes.Sprint }));
     }
 
     [Test]

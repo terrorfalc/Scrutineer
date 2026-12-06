@@ -1,0 +1,21 @@
+@* "What was it?" for a use. With only one kind of outing there is nothing to choose, so it is posted without asking. *@
+
+@if (Options.Count > 1)
+{
+    <div class="mb-3">
+        <div class="form-label">What was it?</div>
+        <ChoiceButtons Name="Input.UseTypeId" Options="Options" Selected="@Selected.ToString()" />
+        <FieldError Errors="Errors" Field="UseTypeId" />
+    </div>
+}
+else
+{
+    <input type="hidden" name="Input.UseTypeId" value="@(Options.Count == 1 ? Options[0].Value : Selected.ToString())" />
+    <FieldError Errors="Errors" Field="UseTypeId" />
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ChoiceOption> Options { get; set; } = [];
+    [Parameter, EditorRequired] public int Selected { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, string> Errors { get; set; } = null!;
+}

@@ -506,14 +506,6 @@ namespace Scrutineer.Web.Data.Migrations
                             PluralName = "Track days",
                             SortOrder = 1,
                             TrackDayEquivalent = 1.0m
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Name = "Test day",
-                            PluralName = "Test days",
-                            SortOrder = 4,
-                            TrackDayEquivalent = 1.0m
                         });
                 });
 
