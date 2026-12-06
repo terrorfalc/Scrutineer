@@ -26,6 +26,10 @@ dotnet test Scrutineer.slnx
 
 `Scrutineer:Registration:Open` switches registration on. The app's own default is closed, but it is open in `appsettings.Development.json` and in Azure (`openRegistration` in `infra/main.bicep`). Set that to `false` and push to close it.
 
+## Google sign-in
+
+"Continue with Google" appears when `Authentication:Google:ClientId` and `ClientSecret` are both set. How to get them, and where they live locally and in Azure, is in `infra/README.md`.
+
 ## Where things are
 
 The design spec and implementation plans are in `docs/superpowers/`.

@@ -19,6 +19,26 @@ push to main, then deploys the app.
 3. Register on the site. Registration is open in Azure (`openRegistration` in `main.bicep`); set it to
    `false` and push to close it.
 
+## Google sign-in
+
+"Continue with Google" appears only when both Google settings are present.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project, set up the OAuth
+   consent screen (External, app name Scrutineer), then add an OAuth client ID of type "Web application" with these
+   authorised redirect URIs:
+   - `https://scrutineer-dutmn6gttknnu.azurewebsites.net/signin-google`
+   - `https://localhost:7154/signin-google` (for local development)
+2. Give the client to GitHub: repository variable `GOOGLE_CLIENT_ID` and repository secret `GOOGLE_CLIENT_SECRET`
+   (Settings → Secrets and variables → Actions, or `gh variable set` / `gh secret set`).
+3. Run Deploy (or push to main). The deploy passes both to `main.bicep`, which puts them in the app's settings.
+
+Locally, keep them in user secrets rather than in a file in the repo:
+
+```
+dotnet user-secrets set "Authentication:Google:ClientId" "<id>" --project src/Scrutineer.Web
+dotnet user-secrets set "Authentication:Google:ClientSecret" "<secret>" --project src/Scrutineer.Web
+```
+
 ## Notes
 
 - GitHub identifies this repo to Azure by its IDs (`repo:terrorfalc@26527862/Scrutineer@1485705356:ref:refs/heads/main`),

@@ -59,10 +59,20 @@ jobs:
           subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
       - name: Apply infrastructure
         id: infra
+        env:
+          # Google sign-in: the ID is a repository variable, the secret a repository secret. Without them
+          # the site offers email and password only.
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: |
+          params=()
+          if [ -n "$GOOGLE_CLIENT_ID" ] && [ -n "$GOOGLE_CLIENT_SECRET" ]; then
+            params=(--parameters googleClientId="$GOOGLE_CLIENT_ID" googleClientSecret="$GOOGLE_CLIENT_SECRET")
+          fi
           name=$(az deployment group create \
             --resource-group "$RESOURCE_GROUP" \
             --template-file infra/main.bicep \
+            "${params[@]}" \
             --query properties.outputs.webAppName.value --output tsv)
           echo "webAppName=$name" >> "$GITHUB_OUTPUT"
       - uses: azure/webapps-deploy@v3

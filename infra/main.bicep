@@ -14,6 +14,13 @@ param name string = 'scrutineer'
 @description('Lets new people register.')
 param openRegistration bool = true
 
+@description('Google sign-in OAuth client ID. Empty turns "Continue with Google" off.')
+param googleClientId string = ''
+
+@description('Google sign-in OAuth client secret.')
+@secure()
+param googleClientSecret string = ''
+
 @description('App Service tier. F1 is free: it sleeps when idle and has a daily CPU allowance; B1 stays awake.')
 @allowed([ 'F1', 'B1' ])
 param appServiceSku string = 'F1'
@@ -119,6 +126,8 @@ resource webApp 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'ASPNETCORE_FORWARDEDHEADERS_ENABLED', value: 'true' }
         { name: 'Scrutineer__Database__MigrateOnStartup', value: 'true' }
         { name: 'Scrutineer__Registration__Open', value: string(openRegistration) }
+        { name: 'Authentication__Google__ClientId', value: googleClientId }
+        { name: 'Authentication__Google__ClientSecret', value: googleClientSecret }
       ]
       connectionStrings: [
         { name: 'Scrutineer', type: 'SQLAzure', connectionString: connectionString }

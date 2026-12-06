@@ -17,6 +17,7 @@ builder.Services.AddAuthentication(options =>
         options.DefaultScheme = IdentityConstants.ApplicationScheme;
         options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
     })
+    .AddGoogleSignIn(builder.Configuration)
     .AddIdentityCookies();
 builder.Services.AddAuthorization();
 
