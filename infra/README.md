@@ -5,7 +5,7 @@ push to main, then deploys the app.
 
 | Resource | What it is | Cost |
 |---|---|---|
-| `scrutineer-plan` | Windows App Service plan, F1 (the subscription has no free Linux quota in UK South) | Free (sleeps when idle; 60 CPU minutes a day) |
+| `scrutineer-plan` | Linux App Service plan, F1, in UK West (no free quota in UK South) | Free (sleeps when idle; 60 CPU minutes a day) |
 | `scrutineer-<suffix>` | The web app, `https://scrutineer-<suffix>.azurewebsites.net` | Included in the plan |
 | `scrutineer-app` | Managed identity the app signs in to SQL as | Free |
 | `scrutineer-sql-<suffix>` / `scrutineer` | Azure SQL server and serverless database on the free offer | Free (the free offer allows a few databases per subscription) |

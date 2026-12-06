@@ -1,9 +1,12 @@
-// Scrutineer in Azure: one Windows web app on the free App Service tier (the subscription has no free Linux quota), and a serverless Azure SQL database on the
+// Scrutineer in Azure: one Linux web app on the free App Service tier, and a serverless Azure SQL database on the
 // free offer. The app reaches the database as its own managed identity (Entra-only, no SQL passwords anywhere).
 // Deployed into an existing resource group by .github/workflows/deploy.yml; see infra/README.md.
 
 @description('Azure region for every resource.')
 param location string = resourceGroup().location
+
+@description('Region for the App Service plan and web app. UK West because this subscription has no free (F1) App Service quota in UK South, North Europe or West Europe.')
+param appLocation string = 'ukwest'
 
 @description('Short name used to build resource names.')
 param name string = 'scrutineer'
@@ -28,10 +31,13 @@ resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' 
 
 resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
   name: '${name}-plan'
-  location: location
-  kind: 'app' // Windows
+  location: appLocation
+  kind: 'linux'
   sku: {
     name: appServiceSku
+  }
+  properties: {
+    reserved: true // Linux
   }
 }
 
@@ -89,8 +95,8 @@ var connectionString = 'Server=tcp:${sqlServer.properties.fullyQualifiedDomainNa
 
 resource webApp 'Microsoft.Web/sites@2024-04-01' = {
   name: webAppName
-  location: location
-  kind: 'app'
+  location: appLocation
+  kind: 'app,linux'
   identity: {
     type: 'UserAssigned'
     userAssignedIdentities: {
@@ -101,11 +107,8 @@ resource webApp 'Microsoft.Web/sites@2024-04-01' = {
     serverFarmId: plan.id
     httpsOnly: true
     siteConfig: {
-      netFrameworkVersion: 'v10.0' // .NET 10, run in-process under IIS
-      metadata: [
-        { name: 'CURRENT_STACK', value: 'dotnet' }
-      ]
-      use32BitWorkerProcess: appServiceSku == 'F1' // the free tier only runs 32-bit workers
+      linuxFxVersion: 'DOTNETCORE|10.0'
+      appCommandLine: 'dotnet Scrutineer.Web.dll'
       alwaysOn: appServiceSku != 'F1' // not available on the free tier
       ftpsState: 'Disabled'
       minTlsVersion: '1.2'
