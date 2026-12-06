@@ -63,7 +63,6 @@ jobs:
           name=$(az deployment group create \
             --resource-group "$RESOURCE_GROUP" \
             --template-file infra/main.bicep \
-\
             --query properties.outputs.webAppName.value --output tsv)
           echo "webAppName=$name" >> "$GITHUB_OUTPUT"
       - uses: azure/webapps-deploy@v3
