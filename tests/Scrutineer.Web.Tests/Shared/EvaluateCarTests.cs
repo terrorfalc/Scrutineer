@@ -40,16 +40,16 @@ public class EvaluateCarTests
             Name = "Car",
             Uses =
             [
-                UseOn(UseTypeIds.Sprint, new DateOnly(2027, 2, 1)),
-                UseOn(UseTypeIds.Sprint, new DateOnly(2027, 3, 1)),
-                UseOn(UseTypeIds.Sprint, new DateOnly(2027, 4, 1)),
+                UseOn(UseTypeIds.TestDay, new DateOnly(2027, 2, 1)),
+                UseOn(UseTypeIds.TestDay, new DateOnly(2027, 3, 1)),
+                UseOn(UseTypeIds.TestDay, new DateOnly(2027, 4, 1)),
                 UseOn(UseTypeIds.TrackDay, new DateOnly(2027, 4, 10)),
             ],
         };
 
         var (evaluation, _) = EvaluateSaved(car);
 
-        Assert.That(evaluation.Context.TypicalUseTypeId, Is.EqualTo(UseTypeIds.Sprint));
+        Assert.That(evaluation.Context.TypicalUseTypeId, Is.EqualTo(UseTypeIds.TestDay));
     }
 
     [Test]

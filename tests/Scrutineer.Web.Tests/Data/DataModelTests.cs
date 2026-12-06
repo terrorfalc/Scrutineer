@@ -15,7 +15,7 @@ public class DataModelTests
         using var ctx = db.NewContext();
         var types = ctx.UseTypes.OrderBy(t => t.Id).ToList();
         Assert.That(types.Select(t => (t.Id, t.Name, t.TrackDayEquivalent)), Is.EqualTo(new[]
-            { (1, "Track day", 1.0m), (2, "Sprint", 0.3m), (3, "Hillclimb", 0.3m), (4, "Test day", 1.0m) }));
+            { (1, "Track day", 1.0m), (4, "Test day", 1.0m) }));
     }
 
     [Test]

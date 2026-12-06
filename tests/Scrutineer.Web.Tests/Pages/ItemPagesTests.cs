@@ -59,7 +59,7 @@ public class ItemPagesTests
             {
                 ["Input.Name"] = "Brake fluid", ["Input.Kind"] = "Service", ["Input.WearLife[1]"] = "2",
                 ["Input.TimeAmount"] = "18", ["Input.TimeUnit"] = "Months",
-                ["Input.OutingsCount"] = "5", ["Input.OutingsUseTypeIds"] = "2", ["Input.WearGuideOnly"] = "true",
+                ["Input.OutingsCount"] = "5", ["Input.OutingsUseTypeIds"] = "4", ["Input.WearGuideOnly"] = "true",
             });
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
@@ -71,7 +71,7 @@ public class ItemPagesTests
         var wear = item.Limits.OfType<WearLimitRecord>().Single();
         Assert.That(wear.Lives.Single().Life, Is.EqualTo(2m));
         Assert.That(wear.GuideOnly, Is.True);
-        Assert.That(item.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { 2 }));
+        Assert.That(item.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { 4 }));
     }
 
     [Test]
@@ -89,13 +89,13 @@ public class ItemPagesTests
         [
             new("_handler", "edit-item"), new("__RequestVerificationToken", token),
             new("Input.Name", "Brake fluid"), new("Input.Kind", "Service"), new("Input.TimeUnit", "Months"),
-            new("Input.OutingsCount", "3"), new("Input.OutingsUseTypeIds", "1"), new("Input.OutingsUseTypeIds", "3"),
+            new("Input.OutingsCount", "3"), new("Input.OutingsUseTypeIds", "1"), new("Input.OutingsUseTypeIds", "4"),
         ]));
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         await using var ctx = factory.NewContext();
         var item = await ctx.Items.Include(i => i.Limits).SingleAsync(i => i.Id == itemId);
-        Assert.That(item.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { 1, 3 }));
+        Assert.That(item.Limits.OfType<OutingsLimitRecord>().Single().UseTypeIds, Is.EqualTo(new[] { 1, 4 }));
     }
 
     [Test]

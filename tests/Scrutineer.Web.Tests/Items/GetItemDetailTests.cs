@@ -78,7 +78,7 @@ public class GetItemDetailTests
         Assert.That(view!.Limits.Single(l => l.Kind == "Wear").Working, Is.EqualTo(new[]
         {
             "Counted from 1 Mar 2027 (done)",
-            "Lasts 3 track days or 10 sprints",
+            "Lasts 3 track days",
             "33% used so far",
             "One typical track day uses about 33%",
         }));

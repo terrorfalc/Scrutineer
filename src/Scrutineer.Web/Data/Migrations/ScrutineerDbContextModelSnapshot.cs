@@ -509,22 +509,6 @@ namespace Scrutineer.Web.Data.Migrations
                         },
                         new
                         {
-                            Id = 2,
-                            Name = "Sprint",
-                            PluralName = "Sprints",
-                            SortOrder = 2,
-                            TrackDayEquivalent = 0.3m
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Name = "Hillclimb",
-                            PluralName = "Hillclimbs",
-                            SortOrder = 3,
-                            TrackDayEquivalent = 0.3m
-                        },
-                        new
-                        {
                             Id = 4,
                             Name = "Test day",
                             PluralName = "Test days",

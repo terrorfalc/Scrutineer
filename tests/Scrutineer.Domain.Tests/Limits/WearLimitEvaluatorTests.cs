@@ -54,8 +54,8 @@ public class WearLimitEvaluatorTests
     [TestCase(10, DueStatus.Due)]
     public void When_the_typical_type_does_not_wear_the_item_it_is_due_at_zero_remaining(int sprints, DueStatus expected)
     {
-        var limit = new WearLimit(new Dictionary<int, decimal> { [UseTypeIds.Sprint] = 10 });
-        Assert.That(_sut.Evaluate(limit, Baseline, Days(sprints, UseTypeIds.Sprint), Ctx).Status, Is.EqualTo(expected));
+        var limit = new WearLimit(new Dictionary<int, decimal> { [TestUseTypes.Sprint] = 10 });
+        Assert.That(_sut.Evaluate(limit, Baseline, Days(sprints, TestUseTypes.Sprint), Ctx).Status, Is.EqualTo(expected));
     }
 
     private static CarUsage LightTrackDays(int n)
@@ -78,16 +78,16 @@ public class WearLimitEvaluatorTests
         Assert.That(result.Status, Is.EqualTo(expectedStatus));
     }
 
-    [TestCase(UseTypeIds.Sprint, DueStatus.Ok)]
+    [TestCase(TestUseTypes.Sprint, DueStatus.Ok)]
     [TestCase(UseTypeIds.TrackDay, DueStatus.Due)]
     public void Typical_use_type_sets_the_due_threshold(int typical, DueStatus expected)
     {
-        var limit = new WearLimit(new Dictionary<int, decimal> { [UseTypeIds.TrackDay] = 3, [UseTypeIds.Sprint] = 10 });
+        var limit = new WearLimit(new Dictionary<int, decimal> { [UseTypeIds.TrackDay] = 3, [TestUseTypes.Sprint] = 10 });
         var usage = new CarUsage(new[]
         {
             new Use(TestData.D(2027, 2, 1), UseTypeIds.TrackDay, Intensity.Typical),
             new Use(TestData.D(2027, 2, 2), UseTypeIds.TrackDay, Intensity.Typical),
-            new Use(TestData.D(2027, 2, 3), UseTypeIds.Sprint, Intensity.Typical),
+            new Use(TestData.D(2027, 2, 3), TestUseTypes.Sprint, Intensity.Typical),
         }, Array.Empty<OdometerReading>());
         var result = _sut.Evaluate(limit, Baseline, usage, TestData.Context(TestData.D(2027, 6, 1), typical));
         Assert.That(result.Status, Is.EqualTo(expected));

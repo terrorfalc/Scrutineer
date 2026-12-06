@@ -16,7 +16,7 @@ public class DescribeLimitTests
         new Dictionary<int, UseTypeNames>
         {
             [UseTypeIds.TrackDay] = new("track day", "track days"),
-            [UseTypeIds.Sprint] = new("sprint", "sprints"),
+            [TestUseTypes.Sprint] = new("sprint", "sprints"),
         });
 
     private static WearLimit Wear(bool guide = false, int? roadMiles = null)
@@ -62,7 +62,7 @@ public class DescribeLimitTests
 
     [Test]
     public void Wear_uses_the_typical_use_types_names()
-        => Assert.That(WearText(DueStatus.Ok, 3m, typical: UseTypeIds.Sprint), Is.EqualTo("about 3 sprints left"));
+        => Assert.That(WearText(DueStatus.Ok, 3m, typical: TestUseTypes.Sprint), Is.EqualTo("about 3 sprints left"));
 
     [Test]
     public void Wear_without_a_typical_share_but_with_a_road_life_counts_road_miles()
@@ -83,7 +83,7 @@ public class DescribeLimitTests
     [Test]
     public void Wear_never_reads_as_a_percentage()
     {
-        var sprintOnly = new WearLimit(new Dictionary<int, decimal> { [UseTypeIds.Sprint] = 10m });
+        var sprintOnly = new WearLimit(new Dictionary<int, decimal> { [TestUseTypes.Sprint] = 10m });
 
         var text = Describe.Execute(new LimitResult(sprintOnly, DueStatus.Ok, 0.3m), ContextFor());
 
@@ -107,7 +107,7 @@ public class DescribeLimitTests
 
     [Test]
     public void Outings_overdue_says_how_many_over()
-        => Assert.That(Describe.Execute(new LimitResult(new OutingsLimit(3, new HashSet<int> { UseTypeIds.Sprint }), DueStatus.Overdue, OutingsLeft: 0, LifeUsed: 5m / 3m), ContextFor()),
+        => Assert.That(Describe.Execute(new LimitResult(new OutingsLimit(3, new HashSet<int> { TestUseTypes.Sprint }), DueStatus.Overdue, OutingsLeft: 0, LifeUsed: 5m / 3m), ContextFor()),
             Is.EqualTo("2 sprints over"));
 
     [Test]
@@ -124,7 +124,7 @@ public class DescribeLimitTests
 
     [Test]
     public void Outings_every_one_with_several_types_stays_generic()
-        => Assert.That(OutingsText(new OutingsLimit(1, new HashSet<int> { UseTypeIds.TrackDay, UseTypeIds.Sprint }), DueStatus.Ok, 1), Is.EqualTo("after every outing"));
+        => Assert.That(OutingsText(new OutingsLimit(1, new HashSet<int> { UseTypeIds.TrackDay, TestUseTypes.Sprint }), DueStatus.Ok, 1), Is.EqualTo("after every outing"));
 
     [Test]
     public void Outings_left_with_no_filter_says_outings()
@@ -136,11 +136,11 @@ public class DescribeLimitTests
 
     [Test]
     public void Outings_left_with_a_single_type_filter_names_the_type()
-        => Assert.That(OutingsText(new OutingsLimit(3, new HashSet<int> { UseTypeIds.Sprint }), DueStatus.Ok, 2), Is.EqualTo("2 more sprints"));
+        => Assert.That(OutingsText(new OutingsLimit(3, new HashSet<int> { TestUseTypes.Sprint }), DueStatus.Ok, 2), Is.EqualTo("2 more sprints"));
 
     [Test]
     public void Outings_left_of_one_with_a_single_type_filter_is_singular()
-        => Assert.That(OutingsText(new OutingsLimit(3, new HashSet<int> { UseTypeIds.Sprint }), DueStatus.Ok, 1), Is.EqualTo("1 more sprint"));
+        => Assert.That(OutingsText(new OutingsLimit(3, new HashSet<int> { TestUseTypes.Sprint }), DueStatus.Ok, 1), Is.EqualTo("1 more sprint"));
 
     [Test]
     public void Time_overdue_gives_the_date()

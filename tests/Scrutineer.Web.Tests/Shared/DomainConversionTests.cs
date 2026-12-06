@@ -35,9 +35,9 @@ public class DomainConversionTests
     [Test]
     public void Outings_limit_keeps_its_type_filter()
     {
-        var limit = (OutingsLimit)new OutingsLimitRecord { Count = 5, UseTypeIds = [UseTypeIds.Sprint] }.ToDomain();
+        var limit = (OutingsLimit)new OutingsLimitRecord { Count = 5, UseTypeIds = [TestUseTypes.Sprint] }.ToDomain();
 
-        Assert.That(limit.UseTypeIds, Is.EquivalentTo(new[] { UseTypeIds.Sprint }));
+        Assert.That(limit.UseTypeIds, Is.EquivalentTo(new[] { TestUseTypes.Sprint }));
     }
 
     [Test]

@@ -57,14 +57,14 @@ public class HistoryPagesTests
         var response = await FormPost.PostAsync(client, $"/uses/{useId}/edit", "edit-use",
             new Dictionary<string, string>
             {
-                ["Input.UseTypeId"] = "2", ["Input.Date"] = "2027-05-21", ["Input.Venue"] = "Oulton", ["Input.Intensity"] = "Heavy",
+                ["Input.UseTypeId"] = "4", ["Input.Date"] = "2027-05-21", ["Input.Venue"] = "Oulton", ["Input.Intensity"] = "Heavy",
             });
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         Assert.That(response.Headers.Location!.AbsolutePath, Is.EqualTo($"/cars/{carId}/history"));
         await using var ctx = factory.NewContext();
         var use = await ctx.Uses.SingleAsync(u => u.Id == useId);
-        Assert.That((use.UseTypeId, use.Venue, use.Intensity), Is.EqualTo((2, "Oulton", Intensity.Heavy)));
+        Assert.That((use.UseTypeId, use.Venue, use.Intensity), Is.EqualTo((4, "Oulton", Intensity.Heavy)));
     }
 
     [Test]

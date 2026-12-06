@@ -15,8 +15,6 @@ public sealed class UseTypeConfiguration : IEntityTypeConfiguration<UseTypeRecor
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(t => t.OwnerId).OnDelete(DeleteBehavior.Restrict);
         builder.HasData(
             new UseTypeRecord { Id = 1, Name = "Track day", PluralName = "Track days", TrackDayEquivalent = 1.0m, OwnerId = null, SortOrder = 1 },
-            new UseTypeRecord { Id = 2, Name = "Sprint", PluralName = "Sprints", TrackDayEquivalent = 0.3m, OwnerId = null, SortOrder = 2 },
-            new UseTypeRecord { Id = 3, Name = "Hillclimb", PluralName = "Hillclimbs", TrackDayEquivalent = 0.3m, OwnerId = null, SortOrder = 3 },
             new UseTypeRecord { Id = 4, Name = "Test day", PluralName = "Test days", TrackDayEquivalent = 1.0m, OwnerId = null, SortOrder = 4 });
     }
 }

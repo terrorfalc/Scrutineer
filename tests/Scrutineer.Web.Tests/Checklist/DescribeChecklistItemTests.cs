@@ -17,7 +17,7 @@ public class DescribeChecklistItemTests
         new Dictionary<int, UseTypeNames>
         {
             [UseTypeIds.TrackDay] = new("track day", "track days"),
-            [UseTypeIds.Sprint] = new("sprint", "sprints"),
+            [TestUseTypes.Sprint] = new("sprint", "sprints"),
         });
 
     private static LimitResult GuideWear(DueStatus status = DueStatus.Ok, decimal typicalLeft = 2m)

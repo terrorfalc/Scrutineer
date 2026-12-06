@@ -57,13 +57,13 @@ public class AddCarTests
     }
 
     [Test]
-    public async Task Brake_fluid_lasts_three_track_days_ten_sprints_or_twelve_months()
+    public async Task Brake_fluid_lasts_three_track_days_or_twelve_months()
     {
         using var db = new TestDatabase();
         var fluid = LoadItems(db, await Add(db)).Single(i => i.Name == "Brake fluid");
 
         var wear = fluid.Limits.OfType<WearLimitRecord>().Single();
-        Assert.That(wear.Lives.Select(l => (l.UseTypeId, l.Life)), Is.EquivalentTo(new[] { (1, 3m), (2, 10m) }));
+        Assert.That(wear.Lives.Select(l => (l.UseTypeId, l.Life)), Is.EquivalentTo(new[] { (1, 3m) }));
         Assert.That(wear.RoadMilesLife, Is.Null);
         Assert.That(wear.GuideOnly, Is.False);
         var time = fluid.Limits.OfType<TimeLimitRecord>().Single();

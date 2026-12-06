@@ -104,7 +104,7 @@ public class UpdateServiceItemTests
         var form = await FormFor(db, itemId);
 
         Assert.That(form.WearLife[UseTypeIds.TrackDay], Is.EqualTo(3));
-        Assert.That(form.WearLife[UseTypeIds.Sprint], Is.EqualTo(10));
+        Assert.That(form.WearLife.Keys, Is.EqualTo(new[] { UseTypeIds.TrackDay }));
         Assert.That(form.TimeAmount, Is.EqualTo(12));
         Assert.That(form.TimeUnit, Is.EqualTo(TimeUnit.Months));
     }

@@ -40,7 +40,7 @@ public class LogUsePageTests
         {
             ctx.Uses.Add(new UseRecord
             {
-                CarId = carId, UseTypeId = UseTypeIds.Sprint, Date = new DateOnly(2027, 5, 20),
+                CarId = carId, UseTypeId = UseTypeIds.TestDay, Date = new DateOnly(2027, 5, 20),
                 Intensity = Intensity.Typical, RecordedAtUtc = new DateTime(2027, 5, 20, 18, 0, 0, DateTimeKind.Utc),
             });
             await ctx.SaveChangesAsync();
@@ -49,7 +49,7 @@ public class LogUsePageTests
 
         var html = await client.GetStringAsync($"/cars/{carId}/log");
 
-        Assert.That(RadioTag(html, "Input.UseTypeId", UseTypeIds.Sprint), Does.Contain("checked"));
+        Assert.That(RadioTag(html, "Input.UseTypeId", UseTypeIds.TestDay), Does.Contain("checked"));
         Assert.That(RadioTag(html, "Input.UseTypeId", UseTypeIds.TrackDay), Does.Not.Contain("checked"));
         Assert.That(RadioTag(html, "Input.Intensity", "Typical"), Does.Contain("checked"));
     }

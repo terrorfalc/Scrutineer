@@ -104,7 +104,7 @@ Not reused: the four modules and their contracts, the WASM client and its HTTP A
 ### 5.1 Concepts
 
 - **Car**: belongs to one user. Registration (optional), make, model, year, a display name ("Elise").
-- **Use type**: a row of reference data, not code. Seeded: Track day, Sprint, Hillclimb, Test day. Each has a `TrackDayEquivalent`: how much of a typical track day's wear one outing of this type causes, used only when an item has no life of its own for the type. The table leaves room for user-owned rows later (nullable owner), without changing existing data.
+- **Use type**: a row of reference data, not code. Seeded: Track day and Test day. *(Revised 6 Dec 2026: the owner is the only user and doesn't do sprints or hillclimbs, so those two were removed; any logged ones became light track days with a note. The domain still handles any number of types, so they can come back as rows.)* Each has a `TrackDayEquivalent`: how much of a typical track day's wear one outing of this type causes, used only when an item has no life of its own for the type. The table leaves room for user-owned rows later (nullable owner), without changing existing data.
 - **Intensity**: how hard an outing was. Three values: Light, Typical, Heavy, each with a multiplier (placeholders: 0.5, 1, 1.5). Defaults to Typical.
 - **Use** (one outing): car, use type, date, venue (free text, recent venues suggested), intensity, optional odometer reading, optional notes.
 - **Odometer reading**: car, date, reading. Logged on its own for road driving, or created from a use's optional odometer.
@@ -188,7 +188,7 @@ Track-car template items (from the vision doc), with their kind:
 
 | Item | Kind | Limits (shape; values to be drafted) |
 |---|---|---|
-| Brake fluid | Service | Wear (track days, sprints) · Months |
+| Brake fluid | Service | Wear (track days) · Months |
 | Brake pads (front) | Inspect and replace | Outings 1 · Wear guide only |
 | Brake pads (rear) | Inspect and replace | Outings 1 · Wear guide only |
 | Tyres | Inspect and replace | Outings 1 · Wear guide only · Years (age) |
@@ -205,8 +205,6 @@ Tyres are Inspect and replace so that the per-outing *Checked* doesn't reset the
 |---|---|
 | Track day | 1 |
 | Test day | 1 |
-| Sprint | 0.3 |
-| Hillclimb | 0.3 |
 
 | Intensity | Multiplier |
 |---|---|
@@ -220,7 +218,7 @@ Phone first: big tap targets, few fields, sensible defaults, one primary action 
 
 ```
 HOME                                       LOG A USE
-Elise · 3 to do before next use            Type   [Track day] [Sprint] [Hillclimb] [Test]
+Elise · 3 to do before next use            Type   [Track day] [Test day]
 [ Log a use ]  [ Odometer ]                Date   Today
                                            Venue  Snetterton ▾   (recent ones first)
 Before next use                            How hard  [Light] [Typical] [Heavy]
@@ -242,7 +240,7 @@ Before next use                            How hard  [Light] [Typical] [Heavy]
 
   ```
   Brake fluid
-  Lasts about   [ 3 ] track days   [ 10 ] sprints   (optional)
+  Lasts about   [ 3 ] track days   [   ] test days   (optional)
             or  [    ] road miles                    (optional)
             or  [ 12 ] months
   ```

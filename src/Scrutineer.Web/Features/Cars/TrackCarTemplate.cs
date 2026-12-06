@@ -13,7 +13,7 @@ public static class TrackCarTemplate
         var items = new List<ServiceItemRecord>
         {
             Item("Brake fluid", ItemKind.Service,
-                Wear(trackDays: 3, sprints: 10), Time(TimeUnit.Months, 12)),
+                Wear(trackDays: 3), Time(TimeUnit.Months, 12)),
             Item("Brake pads (front)", ItemKind.InspectAndReplace,
                 Outings(1), Wear(trackDays: 4, roadMiles: 20_000, guideOnly: true)),
             Item("Brake pads (rear)", ItemKind.InspectAndReplace,
@@ -35,18 +35,12 @@ public static class TrackCarTemplate
     private static ServiceItemRecord Item(string name, ItemKind kind, params LimitRecord[] limits)
         => new() { Name = name, Kind = kind, Limits = [.. limits] };
 
-    private static WearLimitRecord Wear(decimal trackDays, decimal? sprints = null, int? roadMiles = null, bool guideOnly = false)
+    private static WearLimitRecord Wear(decimal trackDays, int? roadMiles = null, bool guideOnly = false) => new()
     {
-        var wear = new WearLimitRecord
-        {
-            RoadMilesLife = roadMiles,
-            GuideOnly = guideOnly,
-            Lives = [new WearLifeRecord { UseTypeId = UseTypeIds.TrackDay, Life = trackDays }],
-        };
-        if (sprints is { } s)
-            wear.Lives.Add(new WearLifeRecord { UseTypeId = UseTypeIds.Sprint, Life = s });
-        return wear;
-    }
+        RoadMilesLife = roadMiles,
+        GuideOnly = guideOnly,
+        Lives = [new WearLifeRecord { UseTypeId = UseTypeIds.TrackDay, Life = trackDays }],
+    };
 
     private static OutingsLimitRecord Outings(int count) => new() { Count = count };
 

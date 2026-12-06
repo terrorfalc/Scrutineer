@@ -12,7 +12,7 @@ public class DescribeLimitWorkingTests
     private static readonly WordingContext Context = new(new DateOnly(2027, 6, 1), UseTypeIds.TrackDay, new Dictionary<int, UseTypeNames>
     {
         [UseTypeIds.TrackDay] = new("track day", "track days"),
-        [UseTypeIds.Sprint] = new("sprint", "sprints"),
+        [TestUseTypes.Sprint] = new("sprint", "sprints"),
     });
 
     private static readonly LogEntry Checked = new(new DateOnly(2027, 5, 1), LogOutcome.Checked);
@@ -30,7 +30,7 @@ public class DescribeLimitWorkingTests
     [Test]
     public void Outings_of_one_type()
         => Assert.That(DescribeLimitWorking.Execute(
-                new LimitResult(new OutingsLimit(4, new HashSet<int> { UseTypeIds.Sprint }), DueStatus.Ok, OutingsLeft: 3, LifeUsed: 0.25m, Since: Checked), Context),
+                new LimitResult(new OutingsLimit(4, new HashSet<int> { TestUseTypes.Sprint }), DueStatus.Ok, OutingsLeft: 3, LifeUsed: 0.25m, Since: Checked), Context),
             Is.EqualTo(new[] { "Counted from 1 May 2027 (checked)", "Every 4 sprints", "1 sprint since" }));
 
     [Test]

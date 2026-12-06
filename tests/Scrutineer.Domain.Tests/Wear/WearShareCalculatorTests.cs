@@ -15,8 +15,8 @@ public class WearShareCalculatorTests
     [Test]
     public void Mixed_use_adds_up()
     {
-        var uses = Enumerable.Repeat(U(UseTypeIds.TrackDay), 3).Concat(Enumerable.Repeat(U(UseTypeIds.Sprint), 10)).ToList();
-        var used = _sut.Calculate(Life((UseTypeIds.TrackDay, 4), (UseTypeIds.Sprint, 12)), uses, 0, Ctx).Used;
+        var uses = Enumerable.Repeat(U(UseTypeIds.TrackDay), 3).Concat(Enumerable.Repeat(U(TestUseTypes.Sprint), 10)).ToList();
+        var used = _sut.Calculate(Life((UseTypeIds.TrackDay, 4), (TestUseTypes.Sprint, 12)), uses, 0, Ctx).Used;
         Assert.That(Math.Round(used, 6), Is.EqualTo(1.583333m));
     }
 
@@ -34,16 +34,16 @@ public class WearShareCalculatorTests
 
     [Test]
     public void Sprint_falls_back_to_track_day_life_via_its_equivalent()
-        => Assert.That(Math.Round(_sut.Calculate(Life((UseTypeIds.TrackDay, 3)), new[] { U(UseTypeIds.Sprint) }, 0, Ctx).Used, 6), Is.EqualTo(0.1m));
+        => Assert.That(Math.Round(_sut.Calculate(Life((UseTypeIds.TrackDay, 3)), new[] { U(TestUseTypes.Sprint) }, 0, Ctx).Used, 6), Is.EqualTo(0.1m));
 
     [Test]
     public void A_type_with_no_life_does_not_wear_the_item()
-        => Assert.That(_sut.Calculate(Life((UseTypeIds.Sprint, 10)), new[] { U(UseTypeIds.TrackDay) }, 0, Ctx).Used, Is.EqualTo(0m));
+        => Assert.That(_sut.Calculate(Life((TestUseTypes.Sprint, 10)), new[] { U(UseTypeIds.TrackDay) }, 0, Ctx).Used, Is.EqualTo(0m));
 
     [Test]
     public void Typical_outing_share_is_one_typical_outing_of_the_typical_type_or_null()
     {
         Assert.That(Math.Round(_sut.Calculate(Life((UseTypeIds.TrackDay, 3)), Array.Empty<Use>(), 0, Ctx).TypicalOutingShare!.Value, 6), Is.EqualTo(0.333333m));
-        Assert.That(_sut.Calculate(Life((UseTypeIds.Sprint, 10)), Array.Empty<Use>(), 0, Ctx).TypicalOutingShare, Is.Null);
+        Assert.That(_sut.Calculate(Life((TestUseTypes.Sprint, 10)), Array.Empty<Use>(), 0, Ctx).TypicalOutingShare, Is.Null);
     }
 }
